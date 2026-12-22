@@ -1,0 +1,3468 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Puki Art - Pixel Sanat Stüdyosu</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#ff6fa5">
+<style>
+  :root{
+    --pink: #ff6fa5; --pink-dark: #e0558c; --pink-darker: #c9184a;
+    --pink-light: #ffe1ec; --pink-pale: #fff5f8; --white: #ffffff;
+    --ink: #4a3540; --ink-soft: #8a6b78; --border: #ffd1dc;
+    --shadow: 0 4px 14px rgba(224,85,140,0.18);
+  }
+  *{ box-sizing:border-box; }
+  [hidden]{ display:none !important; }
+  html,body{ margin:0; padding:0; height:100%; font-family:'Segoe UI','Trebuchet MS',Tahoma,sans-serif;
+    background: linear-gradient(160deg, var(--pink-pale) 0%, var(--white) 55%, var(--pink-light) 100%);
+    color: var(--ink); overflow:hidden; }
+  .app{ display:flex; flex-direction:column; height:100vh; }
+  .main-row{ flex:1; display:flex; min-height:0; }
+  .sidebar{ width: 214px; flex-shrink:0; background: var(--white); padding: 8px;
+    overflow-y:auto; display:flex; flex-direction:column; gap: 8px; }
+
+  .topbar{ flex-shrink:0; background:var(--white); border-bottom:2px solid var(--border); box-shadow:0 2px 10px rgba(224,85,140,0.08); position:relative; z-index:50; }
+  .menubar{ display:flex; align-items:center; gap:2px; padding:3px 8px; border-bottom:1.5px solid var(--pink-light); }
+  .menubar .brand{ margin-right:10px; font-size:14px; }
+  .menu{ position:relative; }
+  .menu-btn{ border:none; background:none; padding:4px 10px; font-size:12px; border-radius:6px; }
+  .menu-btn.open, .menu-btn:hover:not(:disabled){ background:var(--pink-light); border:none; }
+  .menu-panel{ position:absolute; top:calc(100% + 3px); left:0; min-width:230px; background:var(--white);
+    border:1.5px solid var(--border); border-radius:10px; box-shadow:0 10px 28px rgba(224,85,140,0.22); padding:6px; z-index:100;
+    display:flex; flex-direction:column; gap:2px; }
+  .menu-panel label{ margin:4px 4px 2px; }
+  .menu-panel select{ margin-top:3px; }
+  .menu-panel .custom-grid-inputs{ margin:4px; }
+  .menu-panel .project-row{ margin:0 0 2px; }
+  .menu-panel .checkbox-row{ margin:4px; }
+  .menu-item{ display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; text-align:left;
+    border:none; background:none; padding:6px 8px; font-size:12px; font-weight:600; border-radius:6px; }
+  .menu-item:hover:not(:disabled){ background:var(--pink-light); border:none; }
+  .menu-item.danger{ color:var(--pink-darker); }
+  .menu-sep{ height:1px; background:var(--border); margin:4px 2px; }
+  .menu-label{ font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; color:var(--pink-dark); margin:2px 4px 0; }
+  .icon-btn{ padding:3px 9px; font-size:14px; }
+  .guide-btn{ margin-left:6px; background:linear-gradient(135deg, var(--pink), var(--pink-darker)); color:var(--white); border:none; box-shadow:var(--shadow); }
+  .guide-btn:hover:not(:disabled){ filter:brightness(1.08); background:linear-gradient(135deg, var(--pink), var(--pink-darker)); border:none; }
+  .contextbar{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:4px 10px; font-size:11px; }
+  .contextbar .brush-row{ gap:3px; }
+  .contextbar .brush-btn{ min-width:26px; padding:3px 6px; }
+  .contextbar .checkbox-row{ margin:0; }
+  .contextbar select{ width:auto; margin:0; padding:3px 5px; }
+  .ctx-label{ font-weight:800; color:var(--pink-dark); text-transform:uppercase; font-size:10px; letter-spacing:0.5px; }
+  .ctx-sep{ width:1px; align-self:stretch; background:var(--border); }
+  .ctx-range{ display:flex; align-items:center; gap:6px; margin:0; }
+  .ctx-range input{ width:90px; margin:0; }
+  .ctx-range .range-label{ float:none; min-width:32px; }
+  .adv-toggle{ color:var(--pink-darker) !important; }
+  .sidebar-left{ border-right: 2px solid var(--border); box-shadow: 2px 0 12px rgba(224,85,140,0.08); }
+  .sidebar-right{ border-left: 2px solid var(--border); box-shadow: -2px 0 12px rgba(224,85,140,0.08); }
+  .brand{ font-size: 16px; font-weight:800; color: var(--pink-darker); text-align:center; letter-spacing:0.3px; line-height:1.2; }
+  .brand small{ display:block; font-size:9px; font-weight:700; color: var(--ink-soft); letter-spacing:1px; margin-top:2px; }
+  .panel{ background: var(--pink-pale); border: 1.5px solid var(--border); border-radius: 12px; padding: 8px 9px; }
+  .panel h3{ margin: 0 0 6px; font-size: 10.5px; text-transform:uppercase; letter-spacing:0.5px; color: var(--pink-dark); font-weight:800; }
+  .tool-grid{ display:grid; grid-template-columns: repeat(2, 1fr); gap:5px; }
+  .tool-grid .tool-btn{ text-align:left; padding:6px 7px; font-size:11px; }
+  .tool-btn, .brush-btn{ background: var(--white); border: 1.5px solid var(--border); border-radius:8px;
+    padding: 6px 3px; font-size: 10.5px; cursor:pointer; color: var(--ink); transition: all .12s ease;
+    text-align:center; font-weight:600; line-height:1.25; }
+  .tool-btn:hover, .brush-btn:hover{ border-color: var(--pink); background: var(--pink-light); }
+  .tool-btn.active, .brush-btn.active{ background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+    color: var(--white); border-color: var(--pink-dark); box-shadow: var(--shadow); }
+  .brush-row{ display:flex; gap:5px; }
+  .brush-row .brush-btn{ flex:1; }
+  .color-current{ display:flex; align-items:center; gap:10px; margin-bottom:7px; }
+  .color-slots{ position:relative; width:62px; height:52px; flex-shrink:0; }
+  .slot{ position:absolute; width:38px; height:38px; margin:0; border:2px solid var(--white); outline:1.5px solid var(--ink); cursor:pointer; }
+  .slot-fg{ top:0; left:0; z-index:2; }
+  .slot-bg{ top:14px; left:22px; }
+  .slot input[type=color]{ width:100%; height:100%; border:none; padding:0; background:none; cursor:pointer; display:block; }
+  .slot input[type=color]::-webkit-color-swatch-wrapper{ padding:0; }
+  .slot input[type=color]::-webkit-color-swatch{ border:none; }
+  .slot input[type=color]::-moz-color-swatch{ border:none; }
+  .color-meta{ display:flex; flex-direction:column; gap:4px; flex:1; min-width:0; }
+  #colorHex{ width:100%; font-family:'Consolas',monospace; font-size:12px; font-weight:700; color:var(--ink);
+    border:1.5px solid var(--border); border-radius:6px; padding:3px 6px; text-transform:uppercase; }
+  #colorHex:focus{ outline:none; border-color:var(--pink); }
+  .color-meta button{ padding:3px 6px; font-size:10.5px; }
+  #paletteSelect{ margin:0 0 6px; }
+  .swatches{ display:grid; grid-template-columns: repeat(8, 1fr); gap:1px; background:var(--ink); border:1px solid var(--ink);
+    border-radius:3px; overflow:hidden; margin-bottom:6px; }
+  .swatches:empty{ background:none; border:1px dashed var(--border); min-height:20px; }
+  .swatches.recent{ background:var(--pink-light); border-color:var(--border); }
+  .palette-actions{ margin-bottom:4px; }
+  .palette-actions button{ font-size:10px; padding:5px 2px; white-space:nowrap; }
+  .swatch{ width:100%; aspect-ratio:1; cursor:pointer; position:relative; }
+  .swatch:hover{ box-shadow: inset 0 0 0 1px var(--white); z-index:1; }
+  .swatch.selected{ box-shadow: inset 0 0 0 2px var(--white), inset 0 0 0 3px #000; z-index:2; }
+  .palette-empty{ grid-column:1/-1; background:var(--white); font-size:10px; color:var(--ink-soft); padding:8px; text-align:center; line-height:1.4; }
+  label{ display:block; font-size:10.5px; font-weight:700; color: var(--ink-soft); margin-bottom:5px; }
+  select, input[type=number]{ width:100%; padding:5px 6px; border-radius:7px; border:1.5px solid var(--border);
+    font-size:11.5px; color: var(--ink); background: var(--white); margin-top:3px; }
+  .custom-grid-inputs{ display:flex; align-items:center; gap:5px; margin: 6px 0; }
+  .custom-grid-inputs input{ width:48px; margin-top:0; }
+  .custom-grid-inputs button{ white-space:nowrap; padding:5px 6px; font-size:10px; }
+  .checkbox-row{ display:flex; align-items:center; gap:6px; font-weight:700; margin-bottom:5px; font-size:10.5px; color:var(--ink-soft); }
+  .checkbox-row input{ width:14px; height:14px; accent-color: var(--pink-dark); flex-shrink:0; }
+  input[type=range]{ width:100%; accent-color: var(--pink-dark); margin-top:3px; }
+  .range-label{ font-size:10.5px; color: var(--ink-soft); font-weight:700; float:right; }
+  .action-row, .mini-row, .project-row{ display:flex; gap:5px; margin-bottom:6px; }
+  .action-row button, .mini-row button, .project-row button{ flex:1; font-size:10.5px; padding:6px 3px; }
+  button{ font-family:inherit; cursor:pointer; border-radius:8px; border:1.5px solid var(--border);
+    background: var(--white); color: var(--ink); padding: 6px 7px; font-size:11.5px; font-weight:700; transition: all .12s ease; }
+  button:hover:not(:disabled){ border-color: var(--pink); background: var(--pink-light); }
+  button:disabled{ opacity:0.4; cursor:not-allowed; }
+  .primary-btn{ width:100%; background: linear-gradient(135deg, var(--pink), var(--pink-darker)); color:var(--white);
+    border:none; box-shadow: var(--shadow); margin-top:2px; }
+  .primary-btn:hover{ filter: brightness(1.08); }
+  .danger-btn{ width:100%; color: var(--pink-darker); border-color: var(--pink); margin-bottom:5px; }
+  .danger-btn:hover{ background: var(--pink-darker); color:var(--white); }
+  .hint{ font-size:9.5px; color: var(--ink-soft); text-align:center; line-height:1.5; padding: 0 2px; margin:0; }
+  .layers-list{ max-height:130px; overflow-y:auto; border:1.5px solid var(--border); border-radius:8px; background:var(--white); margin-bottom:6px; }
+  .layer-row{ display:flex; align-items:center; gap:5px; padding:4px 6px; cursor:pointer; border-bottom:1px solid var(--pink-light); font-size:10.5px; }
+  .layer-row:last-child{ border-bottom:none; }
+  .layer-row.active{ background:var(--pink-light); }
+  .layer-eye{ border:none; background:none; padding:0 2px; font-size:12px; cursor:pointer; }
+  .layer-name{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+  .canvas-col{ flex:1; display:flex; flex-direction:column; min-width:0; }
+  .canvas-area{ flex:1; display:flex; padding: 20px; overflow:auto; min-width:0; min-height:0; position:relative; }
+  .statusbar{ display:flex; align-items:center; gap:10px; padding:5px 10px; background:var(--white);
+    border-top:2px solid var(--border); font-size:11px; font-weight:700; color:var(--ink-soft); flex-shrink:0; }
+  .sb-item{ white-space:nowrap; }
+  .sb-spacer{ flex:1; }
+  .statusbar button{ padding:3px 8px; font-size:11px; }
+  .statusbar .help-btn{ width:26px; height:26px; padding:0; border-radius:50%; border:none; font-size:14px; font-weight:800;
+    background: linear-gradient(135deg, var(--pink), var(--pink-darker)); color:var(--white); box-shadow: var(--shadow); }
+  .statusbar .help-btn:hover{ filter:brightness(1.1); background: linear-gradient(135deg, var(--pink), var(--pink-darker)); }
+  #pixelCanvas.pan-ready{ cursor:grab; }
+  #pixelCanvas.panning{ cursor:grabbing; }
+  .modal-backdrop{ position:fixed; inset:0; z-index:10000; background:rgba(74,53,64,0.35);
+    display:flex; align-items:center; justify-content:center; padding:16px; }
+  .modal{ background:var(--white); border:2px solid var(--border); border-radius:16px; box-shadow:0 14px 40px rgba(224,85,140,0.3);
+    width:min(760px,100%); max-height:88vh; overflow:auto; padding:16px 20px 18px; }
+  .modal-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .modal-head h2{ margin:0; font-size:17px; color:var(--pink-darker); }
+  .shortcut-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+  .sc-group{ background:var(--pink-pale); border:1.5px solid var(--border); border-radius:12px; padding:8px 10px; }
+  .sc-group h4{ margin:0 0 5px; font-size:10.5px; text-transform:uppercase; letter-spacing:0.5px; color:var(--pink-dark); }
+  .sc-row{ display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11.5px; padding:3px 0;
+    border-bottom:1px dashed var(--border); }
+  .sc-row:last-child{ border-bottom:none; }
+  kbd{ font-family:'Consolas',monospace; font-size:10.5px; background:var(--white); border:1.5px solid var(--border);
+    border-bottom-width:3px; border-radius:5px; padding:0 5px; color:var(--pink-darker); white-space:nowrap; }
+  .modal.guide{ width:min(860px,100%); }
+  .guide-layout{ display:grid; grid-template-columns: 220px 1fr; gap:18px; align-items:start; }
+  .guide-map{ display:flex; flex-direction:column; gap:4px; font-size:10.5px; font-weight:800; color:var(--pink-darker); position:sticky; top:0; }
+  .guide-map > div, .gm-row > div{ background:var(--pink-pale); border:1.5px solid var(--border); border-radius:8px; padding:8px 6px; text-align:center; }
+  .gm-row{ display:grid; grid-template-columns: 1fr 1.4fr 1fr; gap:4px; padding:0 !important; border:none !important; background:none !important; }
+  .gm-canvas{ min-height:110px; display:flex; align-items:center; justify-content:center; background:var(--white) !important; }
+  .gm-side{ display:flex; align-items:center; justify-content:center; line-height:1.5; }
+  .guide-steps{ margin:0; padding-left:20px; font-size:12.5px; line-height:1.55; }
+  .guide-steps li{ margin-bottom:7px; }
+  .guide-steps b{ color:var(--pink-darker); }
+  @media (max-width: 640px){ .guide-layout{ grid-template-columns:1fr; } .guide-map{ position:static; } }
+  .toast{ position:fixed; bottom:52px; left:50%; transform:translateX(-50%); z-index:10001; background:var(--ink); color:var(--white);
+    padding:7px 14px; border-radius:20px; font-size:12px; font-weight:700; opacity:0; transition:opacity .2s; pointer-events:none; }
+  .toast.show{ opacity:0.92; }
+  .canvas-wrapper{ margin:auto; background-image:
+      linear-gradient(45deg, var(--pink-light) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--pink-light) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--pink-light) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--pink-light) 75%);
+    background-color: var(--white); background-position: 0 0, 0 14px, 14px -14px, -14px 0px;
+    border-radius: 16px; border: 3px solid var(--white);
+    box-shadow: 0 10px 30px rgba(224,85,140,0.25), 0 0 0 3px var(--pink-light); line-height:0; flex-shrink:0; }
+  #pixelCanvas{ display:block; cursor: crosshair; border-radius: 13px; image-rendering: pixelated; touch-action:none; }
+  .sdv-preview-wrap{ max-height:280px; overflow:auto; border:1.5px solid var(--border); border-radius:8px; background:var(--white); margin:4px 0; }
+  #sdvRefPreview{ display:block; image-rendering:pixelated; cursor:pointer; }
+  #sdvRefFilter{ width:100%; padding:5px 6px; border-radius:7px; border:1.5px solid var(--border); font-size:11.5px; color:var(--ink); margin:3px 0; font-family:inherit; }
+  #sdvRefFilter:focus{ outline:none; border-color:var(--pink); }
+  #stardewPanel .menu-sep{ margin:8px 0; }
+  .modal.studio{ width:min(1180px,100%); }
+  .studio-actions{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+  #studioName{ width:120px; padding:5px 7px; border-radius:7px; border:1.5px solid var(--border); font:inherit; font-size:11.5px; color:var(--ink); }
+  #studioName:focus{ outline:none; border-color:var(--pink); }
+  .studio-layout{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:14px; align-items:start; }
+  .studio-controls{ display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:10px; align-content:start; }
+  .studio-group{ background:var(--pink-pale); border:1.5px solid var(--border); border-radius:12px; padding:8px 10px; }
+  .studio-group h4{ margin:0 0 6px; font-size:10.5px; text-transform:uppercase; letter-spacing:0.5px; color:var(--pink-dark); }
+  .studio-grid{ display:grid; grid-template-columns:1fr 1fr; gap:0 8px; }
+  .studio-grid select{ padding:3px 4px; font-size:11px; }
+  .studio-grid input[type=range]{ margin-top:8px; }
+  .studio-colors{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .studio-colors label{ text-align:center; margin:0; font-size:10px; }
+  .studio-colors input{ width:100%; height:26px; padding:0; border:1.5px solid var(--border); border-radius:6px; background:none; cursor:pointer; margin-top:2px; }
+  .studio-skins{ display:flex; gap:3px; margin-top:6px; }
+  .studio-skins button{ flex:1; height:16px; padding:0; border-radius:4px; }
+  .studio-checks{ display:grid; grid-template-columns:1fr 1fr; }
+  .studio-checks .checkbox-row{ margin-bottom:3px; }
+  .studio-preview{ display:flex; gap:12px; }
+  .studio-pv-col{ display:flex; flex-direction:column; gap:6px; }
+  .studio-pv-title{ font-size:10px; font-weight:800; color:var(--pink-dark); text-transform:uppercase; letter-spacing:0.4px; }
+  .studio-pv{ background:var(--white); border:1.5px solid var(--border); border-radius:10px; padding:6px; display:flex; justify-content:center; }
+  .studio-pv canvas{ image-rendering:pixelated; }
+  #studioPortrait{ width:256px; height:384px; }
+  #studioWalk{ width:256px; height:128px; }
+  #studioSprites{ width:128px; height:256px; }
+  @media (max-width: 1000px){ .studio-layout{ grid-template-columns:1fr; } .studio-preview{ flex-wrap:wrap; } }
+  .drop-overlay{ position:fixed; inset:0; z-index:9999; background:rgba(255,111,165,0.18);
+    border: 5px dashed var(--pink-dark); box-sizing:border-box;
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px; font-weight:800; color:var(--pink-darker); text-shadow:0 1px 3px rgba(255,255,255,0.8);
+    pointer-events:none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <nav class="menubar" id="menubar">
+      <div class="brand">🎀 Puki Art</div>
+
+      <div class="menu">
+        <button class="menu-btn">Dosya</button>
+        <div class="menu-panel" hidden>
+          <button class="menu-item" id="saveProjectBtn" data-close>💾 Projeyi Kaydet <kbd>Ctrl+S</kbd></button>
+          <div class="menu-sep"></div>
+          <div class="menu-label">Kayıtlı Projeler</div>
+          <select id="savedProjectsSelect"></select>
+          <div class="project-row" style="margin-top:6px;">
+            <button id="loadProjectBtn" data-close>📂 Yükle</button>
+            <button id="deleteProjectBtn">🗑 Sil</button>
+          </div>
+          <div class="menu-sep"></div>
+          <input type="file" id="importImageInput" accept="image/*" hidden>
+          <button class="menu-item" id="importImageBtn" data-close>🖼 Görsel İçe Aktar <kbd>Ctrl+O</kbd></button>
+          <div class="menu-sep"></div>
+          <label class="checkbox-row"><input type="checkbox" id="transparentExport"> Şeffaf Arka Plan</label>
+          <button class="menu-item" id="exportBtn" data-close>⬇ PNG Olarak İndir <kbd>Ctrl+E</kbd></button>
+        </div>
+      </div>
+
+      <div class="menu">
+        <button class="menu-btn">Düzenle</button>
+        <div class="menu-panel" hidden>
+          <button class="menu-item" id="undoBtn">↶ Geri Al <kbd>Ctrl+Z</kbd></button>
+          <button class="menu-item" id="redoBtn">↷ İleri Al <kbd>Ctrl+Y</kbd></button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" id="copyBtn" data-close>📋 Kopyala <kbd>Ctrl+C</kbd></button>
+          <button class="menu-item" id="cutBtn" data-close>✂ Kes <kbd>Ctrl+X</kbd></button>
+          <button class="menu-item" id="pasteBtn" data-close>📌 Yapıştır <kbd>Ctrl+V</kbd></button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" id="selectAllBtn" data-close>▦ Tümünü Seç <kbd>Ctrl+A</kbd></button>
+          <button class="menu-item" id="deselectBtn" data-close>⬚ Seçimi Kaldır <kbd>Ctrl+D</kbd></button>
+          <div class="menu-sep"></div>
+          <button class="menu-item danger" id="clearBtn" data-close>🗑 Katmanı Temizle</button>
+          <div class="menu-sep"></div>
+          <label>Beyaz Toleransı <span class="range-label" id="whiteToleranceLabel">40</span>
+            <input type="range" id="whiteToleranceRange" min="5" max="150" step="5" value="40">
+          </label>
+          <button class="menu-item" id="whiteToTransparentBtn" data-close>⬜→◻ Beyazı Şeffaf Yap</button>
+          <p class="hint">Aktif katmandaki beyaza yakın pikselleri şeffaflaştırır</p>
+        </div>
+      </div>
+
+      <div class="menu">
+        <button class="menu-btn">Tuval</button>
+        <div class="menu-panel" hidden>
+          <label>Izgara Boyutu
+            <select id="gridPreset">
+              <option value="8">8 x 8</option>
+              <option value="16">16 x 16</option>
+              <option value="24">24 x 24</option>
+              <option value="32" selected>32 x 32</option>
+              <option value="48">48 x 48</option>
+              <option value="64">64 x 64</option>
+              <option value="128">128 x 128</option>
+              <option value="256">256 x 256</option>
+              <option value="512">512 x 512</option>
+              <option value="custom">Özel...</option>
+            </select>
+          </label>
+          <div class="custom-grid-inputs" id="customGridInputs" hidden>
+            <input type="number" id="customW" min="4" max="1024" value="32">
+            <span>x</span>
+            <input type="number" id="customH" min="4" max="1024" value="32">
+            <button id="applyGridBtn" data-close>Uygula</button>
+          </div>
+          <div class="menu-sep"></div>
+          <button class="menu-item" id="flipHBtn" data-close>⇋ Yatay Çevir</button>
+          <button class="menu-item" id="flipVBtn" data-close>⇵ Dikey Çevir</button>
+          <button class="menu-item" id="rotateBtn" data-close>↻ 90° Döndür</button>
+        </div>
+      </div>
+
+      <div class="menu">
+        <button class="menu-btn">Görünüm</button>
+        <div class="menu-panel" hidden>
+          <label class="checkbox-row"><input type="checkbox" id="gridToggle" checked> Izgara Çizgileri <kbd style="margin-left:auto;">H</kbd></label>
+          <label>Yakınlaştırma <span class="range-label" id="zoomLabel">100%</span>
+            <input type="range" id="zoomRange" min="0.05" max="8" step="0.05" value="1">
+          </label>
+          <button class="menu-item" id="fitMenuBtn" data-close>⊡ Ekrana Sığdır <kbd>0</kbd></button>
+        </div>
+      </div>
+
+      <div class="menu">
+        <button class="menu-btn">Yardım</button>
+        <div class="menu-panel" hidden>
+          <button class="menu-item" id="guideMenuBtn" data-close>📖 Nasıl Kullanılır?</button>
+          <button class="menu-item" id="shortcutsMenuBtn" data-close>⌨️ Klavye Kısayolları <kbd>?</kbd></button>
+        </div>
+      </div>
+
+      <span class="sb-spacer"></span>
+      <button class="icon-btn" id="quickUndoBtn" title="Geri Al (Ctrl+Z)">↶</button>
+      <button class="icon-btn" id="quickRedoBtn" title="İleri Al (Ctrl+Y)">↷</button>
+      <button class="guide-btn" id="studioTopBtn" hidden>🧑‍🎨 Karakter Stüdyosu</button>
+      <button class="guide-btn" id="guideTopBtn">📖 Nasıl Kullanılır?</button>
+    </nav>
+
+    <div class="contextbar">
+      <span class="ctx-label">Fırça</span>
+      <div class="brush-row" id="brushButtons">
+        <button class="brush-btn" data-size="1">1</button>
+        <button class="brush-btn" data-size="2">2</button>
+        <button class="brush-btn" data-size="3">3</button>
+        <button class="brush-btn" data-size="4">4</button>
+      </div>
+      <div class="brush-row" id="brushShapeButtons">
+        <button class="brush-btn" data-shape="square" title="Kare uç">◼</button>
+        <button class="brush-btn" data-shape="round" title="Yuvarlak uç">●</button>
+      </div>
+      <span class="ctx-sep"></span>
+      <label class="ctx-range">Opaklık
+        <input type="range" id="opacityRange" min="0.05" max="1" step="0.05" value="1">
+        <span class="range-label" id="opacityLabel">100%</span>
+      </label>
+      <span class="ctx-sep"></span>
+      <label class="checkbox-row"><input type="checkbox" id="pixelPerfectToggle"> Pixel-Perfect</label>
+      <label class="checkbox-row"><input type="checkbox" id="symmetryToggle"> Simetri</label>
+      <select id="symmetryMode">
+        <option value="lr">↔ Sol-Sağ</option>
+        <option value="tb">↕ Üst-Alt</option>
+        <option value="both">✛ 4 Yönlü</option>
+      </select>
+      <span class="sb-spacer"></span>
+      <label class="checkbox-row adv-toggle"><input type="checkbox" id="stardewModeToggle"> 🌾 Stardew Modu</label>
+      <label class="checkbox-row adv-toggle"><input type="checkbox" id="advancedModeToggle"> 🔬 Gelişmiş Mod</label>
+    </div>
+  </header>
+
+  <div class="main-row">
+    <aside class="sidebar sidebar-left">
+      <section class="panel">
+        <h3>Renkler</h3>
+        <div class="color-current">
+          <div class="color-slots">
+            <label class="slot slot-bg" title="Arka plan rengi (paletten sağ tık)"><input type="color" id="secondaryPicker" value="#ffffff"></label>
+            <label class="slot slot-fg" title="Ön plan rengi"><input type="color" id="colorPicker" value="#ff6fa5"></label>
+          </div>
+          <div class="color-meta">
+            <input type="text" id="colorHex" maxlength="7" spellcheck="false" title="Hex kodu yaz, Enter'a bas">
+            <button id="swapColorsBtn" title="Ön/arka rengi değiştir (X)">⇄ Değiştir</button>
+          </div>
+        </div>
+        <select id="paletteSelect" title="Palet seç"></select>
+        <div class="swatches palette-grid" id="paletteSwatches"></div>
+        <div class="mini-row palette-actions">
+          <button id="paletteAddBtn" title="Ön plan rengini seçili palete ekle">➕ Ekle</button>
+          <button id="paletteRemoveBtn" title="Ön plan rengini seçili paletten çıkar">➖ Çıkar</button>
+          <button id="paletteFromCanvasBtn" title="Tuvaldeki renklerden yeni palet oluştur">🎨 Tuvalden</button>
+        </div>
+        <div class="mini-row palette-actions">
+          <button id="paletteNewBtn" title="Yeni boş palet oluştur">📄 Yeni Palet</button>
+          <button id="paletteDeleteBtn" title="Paleti sil">🗑 Sil</button>
+        </div>
+        <label style="margin-top:4px;margin-bottom:4px;">Son Kullanılanlar</label>
+        <div class="swatches recent" id="recentSwatches"></div>
+
+        <div class="advanced-only" id="shadeRampSection" hidden>
+          <label style="margin-top:6px;margin-bottom:4px;">Gölge Rampası
+            <select id="rampSteps">
+              <option value="5">5 Adım</option>
+              <option value="7" selected>7 Adım</option>
+              <option value="9">9 Adım</option>
+            </select>
+          </label>
+          <div class="swatches" id="shadeRampSwatches"></div>
+        </div>
+      </section>
+
+      <section class="panel" id="stardewPanel" hidden>
+        <h3>🌾 Stardew</h3>
+        <label>Şablon
+          <select id="sdvTemplate">
+            <option value="portrait1">Portre · 64×64 (tek ifade)</option>
+            <option value="portrait6">Portre Sayfası · 128×192 (6 ifade)</option>
+            <option value="sprite1">Sprite · 16×32 (tek kare)</option>
+            <option value="sprite16">Sprite Sayfası · 64×128 (4 yön)</option>
+          </select>
+        </label>
+        <button class="primary-btn" id="sdvApplyTemplateBtn">Şablonu Uygula</button>
+        <label class="checkbox-row" style="margin-top:6px;"><input type="checkbox" id="sdvGuidesToggle" checked> Kare çizgileri ve etiketler</label>
+        <div class="menu-sep"></div>
+        <label>Referans</label>
+        <input type="file" id="sdvFilesInput" accept="image/png" multiple hidden>
+        <input type="file" id="sdvFolderInput" webkitdirectory multiple hidden>
+        <div class="mini-row">
+          <button id="sdvLoadFilesBtn" title="Bir veya birkaç PNG seç">📂 Dosya</button>
+          <button id="sdvLoadFolderBtn" title="characters klasörünü seç">📁 Klasör</button>
+        </div>
+        <input type="text" id="sdvRefFilter" placeholder="Ara (ör. Abigail)" spellcheck="false">
+        <select id="sdvRefSelect"></select>
+        <label style="margin-top:4px;">Kare Boyutu
+          <select id="sdvRefFrameSize">
+            <option value="auto">Otomatik</option>
+            <option value="64x64">64×64 (portre)</option>
+            <option value="16x32">16×32 (karakter)</option>
+            <option value="16x16">16×16</option>
+            <option value="32x32">32×32</option>
+            <option value="all">Görselin tamamı</option>
+          </select>
+        </label>
+        <div class="sdv-preview-wrap"><canvas id="sdvRefPreview" title="Kare seçmek için tıkla"></canvas></div>
+        <p class="hint" id="sdvRefInfo"></p>
+        <label class="checkbox-row" style="margin-top:6px;"><input type="checkbox" id="sdvGhostToggle"> 👻 Tuvalde hayalet göster</label>
+        <label>Hayalet Opaklığı <span class="range-label" id="sdvGhostLabel">40%</span>
+          <input type="range" id="sdvGhostRange" min="0.1" max="0.9" step="0.05" value="0.4">
+        </label>
+        <div class="mini-row">
+          <button id="sdvFrameToLayerBtn" title="Seçili kareyi yeni katman olarak ekle">📋 Katman Yap</button>
+          <button id="sdvPaletteBtn" title="Seçili karenin renklerinden palet oluştur">🎨 Paleti Al</button>
+        </div>
+        <div class="menu-sep"></div>
+        <button class="primary-btn" id="sdvOpenStudioBtn">🧑‍🎨 Karakter Stüdyosu</button>
+        <p class="hint" style="margin:4px 0 6px;">Portre ve yürüme sprite'ı üret, ayrıntıları ayarla, tuvale ekle.</p>
+        <button class="primary-btn" id="sdvExportBtn" title="Oyunun kullandığı gerçek boyutta, şeffaf PNG">⬇ Stardew PNG (1x)</button>
+        <p class="hint" style="margin-top:6px;">Portre: 64×64 kare, 2 sütun (Normal, Mutlu, Üzgün, Özel, Aşık, Kızgın). Sprite: 16×32 kare, 4 sütun; satırlar Aşağı · Sağ · Yukarı · Sol. Dış hatta saf siyah yerine koyu bir ton kullan.</p>
+      </section>
+    </aside>
+
+    <div class="canvas-col">
+      <main class="canvas-area">
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <canvas id="pixelCanvas"></canvas>
+        </div>
+      </main>
+      <div class="statusbar">
+        <span class="sb-item" id="sbTool"></span>
+        <span class="sb-item" id="sbBrush"></span>
+        <span class="sb-item" id="sbPos"></span>
+        <span class="sb-item" id="sbSel"></span>
+        <span class="sb-spacer"></span>
+        <span class="sb-item" id="sbSize"></span>
+        <button id="zoomOutBtn" title="Uzaklaş (-)">−</button>
+        <span class="sb-item" id="sbZoom"></span>
+        <button id="zoomInBtn" title="Yakınlaş (+)">+</button>
+        <button id="fitBtn" title="Ekrana Sığdır (0)">⊡ Sığdır</button>
+        <button id="helpBtn" class="help-btn" title="Kısayollar (?)">?</button>
+      </div>
+    </div>
+
+    <aside class="sidebar sidebar-right">
+      <section class="panel">
+        <h3>Araçlar</h3>
+        <div class="tool-grid" id="toolButtons">
+          <button class="tool-btn" data-tool="pencil">✏️ Kalem</button>
+          <button class="tool-btn" data-tool="eraser">🧽 Silgi</button>
+          <button class="tool-btn" data-tool="bucket">🪣 Kova</button>
+          <button class="tool-btn" data-tool="eyedropper">💧 Damla</button>
+          <button class="tool-btn" data-tool="select">▦ Seçim</button>
+          <button class="tool-btn" data-tool="line">📏 Çizgi</button>
+          <button class="tool-btn" data-tool="rect">▭ Dikd.</button>
+          <button class="tool-btn" data-tool="rectFill">▪️ D.Dikd.</button>
+          <button class="tool-btn" data-tool="ellipse">⬭ Elips</button>
+          <button class="tool-btn" data-tool="ellipseFill">⬤ D.Elips</button>
+          <button class="tool-btn" data-tool="gradient">🎚 Gradyan</button>
+          <button class="tool-btn advanced-only" data-tool="shade" hidden>🌓 Gölge</button>
+        </div>
+      </section>
+
+      <section class="panel advanced-only" id="shadingControls" hidden>
+        <h3>Gölgelendirme</h3>
+        <div class="brush-row" id="shadeModeButtons" style="margin-bottom:6px;">
+          <button class="brush-btn" data-shademode="darken">🌑 Karart</button>
+          <button class="brush-btn" data-shademode="lighten">🌕 Aydınlat</button>
+        </div>
+        <label>Güç <span class="range-label" id="shadeStrengthLabel">15%</span>
+          <input type="range" id="shadeStrengthRange" min="0.02" max="0.5" step="0.01" value="0.15">
+        </label>
+        <label class="checkbox-row"><input type="checkbox" id="shadeHueShiftToggle" checked> Renk Kaydırma (Hue Shift)</label>
+        <label class="checkbox-row"><input type="checkbox" id="shadeDitherToggle"> Noktalama (Dither)</label>
+        <div id="shadeDensityWrap" hidden>
+          <label>Yoğunluk <span class="range-label" id="shadeDensityLabel">50%</span>
+            <input type="range" id="shadeDensityRange" min="0.1" max="0.9" step="0.05" value="0.5">
+          </label>
+        </div>
+        <p class="hint" style="margin-top:2px;">Sadece boyalı piksellerde çalışır · Sağ tık = ters yön</p>
+      </section>
+
+      <section class="panel">
+        <h3>Katmanlar</h3>
+        <div class="layers-list" id="layersList"></div>
+        <div class="mini-row">
+          <button id="addLayerBtn" title="Yeni Katman (Shift+N)">➕</button>
+          <button id="dupLayerBtn" title="Katmanı Çoğalt (Ctrl+J)">📄</button>
+          <button id="delLayerBtn" title="Katmanı Sil">🗑</button>
+          <button id="layerUpBtn" title="Katmanı Yukarı Taşı">⬆</button>
+          <button id="layerDownBtn" title="Katmanı Aşağı Taşı">⬇</button>
+        </div>
+        <label>Katman Opaklığı <span class="range-label" id="layerOpacityLabel">100%</span>
+          <input type="range" id="layerOpacityRange" min="0" max="1" step="0.05" value="1">
+        </label>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<div class="drop-overlay" id="dropOverlay" hidden>📥 Görseli buraya bırak</div>
+
+<div class="modal-backdrop" id="helpModal" hidden>
+  <div class="modal" role="dialog" aria-label="Klavye kısayolları">
+    <div class="modal-head">
+      <h2>⌨️ Klavye Kısayolları</h2>
+      <button data-close-modal title="Kapat (Esc)">✕</button>
+    </div>
+    <div class="shortcut-grid">
+      <div class="sc-group"><h4>Araçlar</h4>
+        <div class="sc-row">Kalem <kbd>P</kbd></div>
+        <div class="sc-row">Silgi <kbd>E</kbd></div>
+        <div class="sc-row">Kova <kbd>G</kbd></div>
+        <div class="sc-row">Damlalık <kbd>I</kbd></div>
+        <div class="sc-row">Seçim <kbd>V</kbd></div>
+        <div class="sc-row">Çizgi <kbd>L</kbd></div>
+        <div class="sc-row">Dikdörtgen / Dolu <span><kbd>R</kbd> <kbd>Shift+R</kbd></span></div>
+        <div class="sc-row">Elips / Dolu <span><kbd>O</kbd> <kbd>Shift+O</kbd></span></div>
+        <div class="sc-row">Gradyan <kbd>T</kbd></div>
+        <div class="sc-row">Gölge (Gelişmiş Mod) <kbd>S</kbd></div>
+      </div>
+      <div class="sc-group"><h4>Çizim & Renk</h4>
+        <div class="sc-row">Fırça boyutu <span><kbd>1</kbd>–<kbd>4</kbd></span></div>
+        <div class="sc-row">Fırça küçült / büyüt <span><kbd>[</kbd> <kbd>]</kbd></span></div>
+        <div class="sc-row">Hızlı silgi <kbd>Sağ Tık</kbd></div>
+        <div class="sc-row">Renk al (araç değişmez) <kbd>Alt+Tık</kbd></div>
+        <div class="sc-row">Ön/arka rengi değiştir <kbd>X</kbd></div>
+        <div class="sc-row">Arka renk seç <kbd>Paletten Sağ Tık</kbd></div>
+        <div class="sc-row">Simetri aç/kapa <kbd>M</kbd></div>
+        <div class="sc-row">Izgara aç/kapa <kbd>H</kbd></div>
+      </div>
+      <div class="sc-group"><h4>Görünüm</h4>
+        <div class="sc-row">Yakınlaştır (imleç) <kbd>Ctrl+Tekerlek</kbd></div>
+        <div class="sc-row">Yakınlaş / Uzaklaş <span><kbd>+</kbd> <kbd>-</kbd></span></div>
+        <div class="sc-row">Ekrana sığdır <kbd>0</kbd></div>
+        <div class="sc-row">Kaydır <kbd>Boşluk+Sürükle</kbd></div>
+        <div class="sc-row">Kaydır <kbd>Orta Tık</kbd></div>
+        <div class="sc-row">Bu pencere <span><kbd>?</kbd> <kbd>F1</kbd></span></div>
+      </div>
+      <div class="sc-group"><h4>Seçim</h4>
+        <div class="sc-row">Tümünü seç <kbd>Ctrl+A</kbd></div>
+        <div class="sc-row">Seçimi kaldır <span><kbd>Ctrl+D</kbd> <kbd>Esc</kbd></span></div>
+        <div class="sc-row">Kopyala / Kes / Yapıştır <span><kbd>Ctrl+C</kbd> <kbd>X</kbd> <kbd>V</kbd></span></div>
+        <div class="sc-row">Seçimi sil <kbd>Del</kbd></div>
+        <div class="sc-row">Seçimi kaydır (10px) <span><kbd>Oklar</kbd> <kbd>Shift</kbd></span></div>
+      </div>
+      <div class="sc-group"><h4>Düzen & Dosya</h4>
+        <div class="sc-row">Geri al <kbd>Ctrl+Z</kbd></div>
+        <div class="sc-row">İleri al <span><kbd>Ctrl+Y</kbd> <kbd>Ctrl+Shift+Z</kbd></span></div>
+        <div class="sc-row">Projeyi kaydet <kbd>Ctrl+S</kbd></div>
+        <div class="sc-row">Görsel içe aktar <kbd>Ctrl+O</kbd></div>
+        <div class="sc-row">PNG indir <kbd>Ctrl+E</kbd></div>
+      </div>
+      <div class="sc-group"><h4>Katmanlar</h4>
+        <div class="sc-row">Yeni katman <kbd>Shift+N</kbd></div>
+        <div class="sc-row">Katmanı çoğalt <kbd>Ctrl+J</kbd></div>
+        <div class="sc-row">Üst / alt katmana geç <span><kbd>PgUp</kbd> <kbd>PgDn</kbd></span></div>
+        <div class="sc-row">Yeniden adlandır <kbd>Çift Tık</kbd></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="guideModal" hidden>
+  <div class="modal guide" role="dialog" aria-label="Nasıl kullanılır">
+    <div class="modal-head">
+      <h2>📖 Nasıl Kullanılır?</h2>
+      <button data-close-modal title="Kapat (Esc)">✕</button>
+    </div>
+    <div class="guide-layout">
+      <div class="guide-map">
+        <div class="gm-top">⬆ Menü + Fırça Ayarları</div>
+        <div class="gm-row">
+          <div class="gm-side">🎨 Renkler</div>
+          <div class="gm-canvas">🖼 Tuval</div>
+          <div class="gm-side">✏️ Araçlar<br>📚 Katmanlar</div>
+        </div>
+        <div class="gm-bottom">Durum Çubuğu · Yakınlaştırma · ?</div>
+      </div>
+      <ol class="guide-steps">
+        <li><b>Tuval boyutunu seç.</b> Üstteki <b>Tuval</b> menüsünden ızgara boyutunu seç (yeni başlayanlar için 16×16 veya 32×32 iyidir).</li>
+        <li><b>Bir renk seç.</b> Soldaki paletten bir renge <b>sol tıkla</b> → ön plan rengi olur. <b>Sağ tık</b> arka plan rengine atar, <kbd>X</kbd> ikisini değiştirir. Palet listesinden DB32, PICO-8, Endesga 32 gibi hazır paletleri seçebilirsin.</li>
+        <li><b>Bir araç seç ve çiz.</b> Sağdaki araçlardan birini seç. Sol tık çizer, sağ tık siler. Fırça boyutu, şekli ve opaklığı üstteki şeritte.</li>
+        <li><b>Yaklaş ve gez.</b> <kbd>Ctrl+Tekerlek</kbd> imlecin olduğu yere yakınlaştırır, <kbd>Boşluk</kbd> basılı tutup sürükleyerek tuvalde gezinirsin, <kbd>0</kbd> ekrana sığdırır.</li>
+        <li><b>Katmanlarla çalış.</b> Arka planı, ana çizimi ve detayları ayrı katmanlarda tut. 👁 ile gizle, çift tıkla yeniden adlandır.</li>
+        <li><b>Seç, taşı, kopyala.</b> <kbd>V</kbd> ile alan seç, seçimin içinden sürükleyerek taşı veya oklarla piksel piksel kaydır.</li>
+        <li><b>Kendi paletini yap.</b> <b>➕ Ekle</b> / <b>➖ Çıkar</b> ön plan rengini seçili palete ekler/çıkarır, <b>📄 Yeni Palet</b> kendi isimli paletini oluşturur, <b>🎨 Tuvalden</b> çiziminde kullandığın renklerden yeni palet çıkarır. Hazır paletleri <b>↺ Sıfırla</b> ile eski haline döndürebilir, kendi paletlerini <b>🗑 Sil</b> ile silebilirsin.</li>
+        <li><b>Stardew tarzı çiz.</b> Üstteki <b>🌾 Stardew Modu</b>'nu aç. Soldaki panelde portre ya da sprite şablonunu uygula, <b>📁 Klasör</b> ile <i>characters</i> klasörünü yükle. Önizlemede bir kareye tıkla, sonra <b>👻 hayalet</b> olarak üstünden çiz, <b>📋 Katman Yap</b> ile kopyalayıp değiştir ya da <b>🎨 Paleti Al</b> ile renklerini kullan. İstersen <b>🧑‍🎨 Karakter Stüdyosu</b>'nda sıfırdan karakter üret: yüz, göz, saç, sakal, kıyafet, başlık ve renkleri seç (ya da <b>🎲 Rastgele</b>, <b>🎯 Ref. Renkleri</b>). Stüdyo 6 ifadeli portreyi ve 4 yönlü yürüme sprite'ını birlikte üretir; <b>➕ Tuvale Ekle</b> ile yeni katmana al ve düzenle. Bitince <b>⬇ Stardew PNG (1x)</b> ile mod için gerçek boyutta indir.</li>
+        <li><b>Gölgelendir (isteğe bağlı).</b> Üstteki <b>🔬 Gelişmiş Mod</b>'u açınca Gölge aracı ve renk rampası gelir; boyalı pikselleri koyulaştırıp aydınlatır.</li>
+        <li><b>Kaydet ve dışa aktar.</b> <kbd>Ctrl+S</kbd> projeyi tarayıcıya kaydeder, <b>Dosya → PNG Olarak İndir</b> (<kbd>Ctrl+E</kbd>) görseli büyütülmüş net PNG olarak indirir.</li>
+      </ol>
+    </div>
+    <p class="hint" style="margin-top:10px;">💡 İpucu: Bir görseli tuvalin üzerine sürükleyip bırakarak yeni katman olarak ekleyebilirsin. Tüm kısayollar için <kbd>?</kbd></p>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="charStudioModal" hidden>
+  <div class="modal studio" role="dialog" aria-label="Karakter stüdyosu">
+    <div class="modal-head">
+      <h2>🧑‍🎨 Karakter Stüdyosu</h2>
+      <div class="studio-actions">
+        <input type="text" id="studioName" value="Karakter" maxlength="32" spellcheck="false" title="Karakter adı (dosya adlarında kullanılır)">
+        <button id="studioRandomBtn" title="Her şeyi rastgele seç">🎲 Rastgele</button>
+        <button id="studioColorsBtn" title="Sadece renkleri değiştir">🎨 Renkler</button>
+        <button id="studioVariantBtn" title="Saç tutamlarını ve küçük ayrıntıları değiştir">🔀 Varyasyon</button>
+        <button id="studioRefColorsBtn" title="Stardew panelinde seçili referans portrenin renklerini al">🎯 Ref. Renkleri</button>
+        <button data-close-modal title="Kapat (Esc)">✕</button>
+      </div>
+    </div>
+    <div class="studio-layout">
+      <div class="studio-controls" id="studioControls"></div>
+      <div class="studio-preview">
+        <div class="studio-pv-col">
+          <div class="studio-pv-title">Portre · 6 ifade (128×192)</div>
+          <div class="studio-pv"><canvas id="studioPortrait" width="128" height="192"></canvas></div>
+          <div class="mini-row"><button id="studioAddPortraitBtn">➕ Tuvale Ekle</button><button id="studioDlPortraitBtn">⬇ PNG</button></div>
+        </div>
+        <div class="studio-pv-col">
+          <div class="studio-pv-title">Yürüme · Aşağı · Sağ · Yukarı · Sol</div>
+          <div class="studio-pv"><canvas id="studioWalk" width="64" height="32"></canvas></div>
+          <div class="studio-pv-title">Sprite Sayfası (64×128)</div>
+          <div class="studio-pv"><canvas id="studioSprites" width="64" height="128"></canvas></div>
+          <div class="mini-row"><button id="studioAddSpriteBtn">➕ Tuvale Ekle</button><button id="studioDlSpriteBtn">⬇ PNG</button></div>
+        </div>
+      </div>
+    </div>
+    <p class="hint" style="margin-top:8px;">Üretilen karakter bir başlangıç noktasıdır: tuvale ekleyip katman olarak düzenle. PNG'ler oyunun gerçek boyutundadır (Portraits ve Characters klasörleri için).</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  "use strict";
+  const canvas = document.getElementById('pixelCanvas');
+  const ctx = canvas.getContext('2d');
+  const wrapper = document.getElementById('canvasWrapper');
+  const canvasArea = document.querySelector('.canvas-area');
+  const MAX_HISTORY = 50;
+  const MIN_ZOOM = 0.05, MAX_ZOOM = 8;
+
+  const PALETTES = {
+    db32: { label: 'DawnBringer 32', colors: ['#000000','#222034','#45283c','#663931','#8f563b','#df7126','#d9a066','#eec39a','#fbf236','#99e550','#6abe30','#37946e','#4b692f','#524b24','#323c39','#3f3f74','#306082','#5b6ee1','#639bff','#5fcde4','#cbdbfc','#ffffff','#9badb7','#847e87','#696a6a','#595652','#76428a','#ac3232','#d95763','#d77bba','#8f974a','#8a6f30'] },
+    endesga32: { label: 'Endesga 32', colors: ['#be4a2f','#d77643','#ead4aa','#e4a672','#b86f50','#733e39','#3e2731','#a22633','#e43b44','#f77622','#feae34','#fee761','#63c74d','#3e8948','#265c42','#193c3e','#124e89','#0099db','#2ce8f5','#ffffff','#c0cbdc','#8b9bb4','#5a6988','#3a4466','#262b44','#181425','#ff0044','#68386c','#b55088','#f6757a','#e8b796','#c28569'] },
+    pico8: { label: 'PICO-8', colors: ['#000000','#1d2b53','#7e2553','#008751','#ab5236','#5f574f','#c2c3c7','#fff1e8','#ff004d','#ffa300','#ffec27','#00e436','#29adff','#83769c','#ff77a8','#ffccaa'] },
+    sweetie16: { label: 'Sweetie 16', colors: ['#1a1c2c','#5d275d','#b13e53','#ef7d57','#ffcd75','#a7f070','#38b764','#257179','#29366f','#3b5dc9','#41a6f6','#73eff7','#f4f4f4','#94b0c2','#566c86','#333c57'] },
+    gameboy: { label: 'Game Boy', colors: ['#0f380f','#306230','#8bac0f','#9bbc0f'] },
+    pembe: { label: '🎀 Pembe', colors: ['#fff0f5','#ffe1ec','#ffd1dc','#ffb6c9','#ff8fab','#ff6fa5','#ff477e','#ff2d78','#e0558c','#c9184a','#a4133c','#800f2f'] },
+    pastel: { label: '🌸 Pastel', colors: ['#ffffff','#fdeff9','#e2ece9','#cdeac0','#fff5ba','#ffdac1','#e0bbff','#b5ead7','#c7ceea','#f6dfeb','#dcedc8','#ffb7b2'] },
+    canli: { label: '🌈 Canlı', colors: ['#ff1744','#ff9100','#ffea00','#00e676','#00b0ff','#651fff','#d500f9','#ff4081','#f50057','#2979ff','#00e5ff','#76ff03'] },
+    doga: { label: '🌿 Doğa', colors: ['#2d6a4f','#40916c','#74c69d','#95d5b2','#606c38','#a68a64','#7f5539','#9c6644','#dda15e','#bc6c25','#588157','#3a5a40'] },
+    gri: { label: '⚫ Gri Tonu', colors: ['#ffffff','#f1f1f1','#d9d9d9','#bfbfbf','#a6a6a6','#8c8c8c','#737373','#595959','#404040','#262626','#131313','#000000'] },
+    cilt: { label: '🧑 Cilt Tonu', colors: ['#ffe0bd','#ffcd94','#eac086','#ffad60','#d1a3a4','#c68642','#8d5524','#e0ac69','#f1c27d','#a9744f','#6b4226','#3b2415'] },
+    ozel: { label: '⭐ Özel', colors: [] },
+  };
+  const CUSTOM_PALETTE_MAX = 256;
+  function storageGet(key, fallback){
+    try{ const v = localStorage.getItem(key); return v===null ? fallback : JSON.parse(v); }catch(e){ return fallback; }
+  }
+  function storageSet(key, value){
+    try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){}
+  }
+  const BUILTIN_PALETTE_COLORS = {};
+  Object.keys(PALETTES).forEach(k=>{ BUILTIN_PALETTE_COLORS[k] = PALETTES[k].colors.slice(); });
+  PALETTES.ozel.colors = storageGet('pukiart_custom_palette', []);
+  const paletteOverrides = storageGet('pukiart_palette_overrides', {});
+  Object.keys(paletteOverrides).forEach(k=>{
+    if(PALETTES[k] && k!=='ozel' && Array.isArray(paletteOverrides[k])) PALETTES[k].colors = paletteOverrides[k];
+  });
+  const userPalettes = storageGet('pukiart_user_palettes', {});
+  Object.keys(userPalettes).forEach(k=>{
+    const p = userPalettes[k];
+    if(p && !PALETTES[k] && Array.isArray(p.colors)) PALETTES[k] = { label: String(p.label||'Palet'), colors: p.colors, user: true };
+  });
+
+  const state = {
+    gridW: 32, gridH: 32, baseSize: 14, zoom: 1,
+    layers: [], activeLayerIndex: 0,
+    tool: 'pencil', lastTool: 'pencil', currentDragTool: null,
+    primaryColor: '#ff6fa5', secondaryColor: '#ffffff', brushSize: 1, brushShape: 'square', brushOpacity: 1,
+    pixelPerfect: false, symmetry: { enabled:false, mode:'lr' },
+    advancedMode: false,
+    shading: { mode:'darken', strength:0.15, hueShift:true, dither:false, density:0.5 },
+    showGrid: true, transparentExport: false,
+    recentColors: [], activePalette: 'db32',
+    hover: null, dragging: false, dragStart: null, lastDragCell: null,
+    actionBeforeImageData: null, actionBeforeLayerId: null,
+    pixelPerfectHistory: [],
+    selection: null, selectionInProgress: null, selectionMoving: false,
+    selectionFloatData: null, selectionDragBase: null, selectionPreviewPos: null,
+    clipboard: null, spaceHeld: false, pan: null,
+    sdv: { enabled:false, guides:true, refs:[], refIndex:-1, refFrame:0, frameMode:'auto', ghost:false, ghostOpacity:0.4, previewScale:1 },
+  };
+
+  let undoStack = [];
+  let redoStack = [];
+  let layerIdCounter = 1;
+
+  function inBounds(x,y){ return x>=0 && x<state.gridW && y>=0 && y<state.gridH; }
+  function activeLayer(){ return state.layers[state.activeLayerIndex]; }
+
+  function makeLayer(name, w, h){
+    const el = document.createElement('canvas');
+    el.width = w; el.height = h;
+    const c = el.getContext('2d');
+    c.imageSmoothingEnabled = false;
+    return { id: layerIdCounter++, name, canvas: el, ctx: c, visible: true, opacity: 1 };
+  }
+
+  function hexToRgb(hex){
+    const h = hex.replace('#','');
+    return { r: parseInt(h.substring(0,2),16), g: parseInt(h.substring(2,4),16), b: parseInt(h.substring(4,6),16) };
+  }
+  function colorWithAlpha(hex, alpha){ const {r,g,b} = hexToRgb(hex); return 'rgba('+r+','+g+','+b+','+alpha+')'; }
+  function rgbToHex(r,g,b){ return '#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join(''); }
+  function rgbToHsl(r,g,b){
+    r/=255; g/=255; b/=255;
+    const max=Math.max(r,g,b), min=Math.min(r,g,b);
+    let h=0, s=0; const l=(max+min)/2;
+    if(max!==min){
+      const d=max-min;
+      s = l>0.5 ? d/(2-max-min) : d/(max+min);
+      switch(max){
+        case r: h=(g-b)/d + (g<b?6:0); break;
+        case g: h=(b-r)/d + 2; break;
+        default: h=(r-g)/d + 4; break;
+      }
+      h/=6;
+    }
+    return {h,s,l};
+  }
+  function hslToRgb(h,s,l){
+    let r,g,b;
+    if(s===0){ r=g=b=l; }
+    else {
+      const hue2rgb=(p,q,t)=>{
+        if(t<0) t+=1; if(t>1) t-=1;
+        if(t<1/6) return p+(q-p)*6*t;
+        if(t<1/2) return q;
+        if(t<2/3) return p+(q-p)*(2/3-t)*6;
+        return p;
+      };
+      const q = l<0.5 ? l*(1+s) : l+s-l*s;
+      const p = 2*l-q;
+      r=hue2rgb(p,q,h+1/3); g=hue2rgb(p,q,h); b=hue2rgb(p,q,h-1/3);
+    }
+    return { r:Math.round(r*255), g:Math.round(g*255), b:Math.round(b*255) };
+  }
+  function shadeColor(r,g,b,mode,strength,hueShift){
+    let hsl = rgbToHsl(r,g,b);
+    let l = Math.min(1, Math.max(0, hsl.l + (mode==='darken' ? -strength : strength)));
+    let h = hsl.h;
+    if(hueShift){
+      const hd = (mode==='darken' ? -14 : 14)/360;
+      h = ((h + hd) % 1 + 1) % 1;
+    }
+    return hslToRgb(h, hsl.s, l);
+  }
+  const BAYER4 = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+  function paintShadeAt(cx,cy,mode,layerCtx,beforeImageData){
+    const size=state.brushSize, offset=Math.floor((size-1)/2), centerIdx=(size-1)/2;
+    for(let dy=0; dy<size; dy++){
+      for(let dx=0; dx<size; dx++){
+        if(state.brushShape==='round' && size>2){
+          const ddx=dx-centerIdx, ddy=dy-centerIdx;
+          if(Math.sqrt(ddx*ddx+ddy*ddy) > size/2-0.3) continue;
+        }
+        const x=cx-offset+dx, y=cy-offset+dy;
+        if(!inBounds(x,y)) continue;
+        if(state.shading.dither){
+          const threshold = BAYER4[y%4][x%4]/16;
+          if(state.shading.density <= threshold) continue;
+        }
+        const i=(y*state.gridW+x)*4;
+        const d=beforeImageData.data;
+        if(d[i+3]===0) continue;
+        const shaded = shadeColor(d[i],d[i+1],d[i+2], mode, state.shading.strength, state.shading.hueShift);
+        layerCtx.fillStyle = 'rgba('+shaded.r+','+shaded.g+','+shaded.b+','+(d[i+3]/255)+')';
+        layerCtx.fillRect(x,y,1,1);
+      }
+    }
+  }
+  function doShadePaint(x,y,rightClick){
+    const layer = activeLayer();
+    const mode = rightClick ? (state.shading.mode==='darken'?'lighten':'darken') : state.shading.mode;
+    mirroredPoints(x,y).forEach(p=> paintShadeAt(p.x,p.y,mode,layer.ctx,state.actionBeforeImageData));
+  }
+  function handleShadeMove(x,y,rightClick){
+    const last = state.lastDragCell;
+    const pts = last ? linePoints(last.x,last.y,x,y) : [{x,y}];
+    pts.forEach(p=> doShadePaint(p.x,p.y,rightClick));
+    state.lastDragCell = {x,y};
+  }
+  function generateShadeRamp(baseHex, steps, hueShift){
+    const {r,g,b} = hexToRgb(baseHex);
+    const hsl = rgbToHsl(r,g,b);
+    const half = (steps-1)/2;
+    const out=[];
+    for(let idx=0; idx<steps; idx++){
+      const i = idx-half;
+      let l = hsl.l + (half ? (i/half)*0.42 : 0);
+      l = Math.min(0.97, Math.max(0.03,l));
+      let h = hsl.h;
+      if(hueShift && half) h = ((h + (i/half)*(18/360)) % 1 + 1) % 1;
+      const rgb = hslToRgb(h, hsl.s, l);
+      out.push(rgbToHex(rgb.r, rgb.g, rgb.b));
+    }
+    return out;
+  }
+  function renderShadeRamp(){
+    const el = document.getElementById('shadeRampSwatches');
+    const stepsSel = document.getElementById('rampSteps');
+    if(!el || !stepsSel) return;
+    el.innerHTML = '';
+    const steps = parseInt(stepsSel.value,10);
+    el.style.gridTemplateColumns = 'repeat('+steps+', 1fr)';
+    generateShadeRamp(state.primaryColor, steps, state.shading.hueShift).forEach(c=> el.appendChild(makeSwatch(c)));
+  }
+
+  function imageDataEqual(a,b){
+    if(a.data.length !== b.data.length) return false;
+    const da=a.data, db=b.data;
+    for(let i=0;i<da.length;i++) if(da[i]!==db[i]) return false;
+    return true;
+  }
+
+  // ---------- History ----------
+  function captureLayerById(id){
+    const layer = state.layers.find(l=>l.id===id);
+    if(!layer) return null;
+    return { id: layer.id, name: layer.name, visible: layer.visible, opacity: layer.opacity,
+             data: layer.ctx.getImageData(0,0,state.gridW,state.gridH) };
+  }
+  function restoreLayerById(snap){
+    if(!snap) return;
+    const layer = state.layers.find(l=>l.id===snap.id);
+    if(!layer) return;
+    layer.name = snap.name; layer.visible = snap.visible; layer.opacity = snap.opacity;
+    layer.ctx.putImageData(snap.data, 0, 0);
+  }
+  function captureProject(){
+    return { gridW: state.gridW, gridH: state.gridH, activeLayerIndex: state.activeLayerIndex,
+      layers: state.layers.map(l => ({ id:l.id, name:l.name, visible:l.visible, opacity:l.opacity,
+        data: l.ctx.getImageData(0,0,state.gridW,state.gridH) })) };
+  }
+  function restoreProject(snap){
+    state.gridW = snap.gridW; state.gridH = snap.gridH;
+    state.activeLayerIndex = Math.min(snap.activeLayerIndex, snap.layers.length-1);
+    state.layers = snap.layers.map(ld=>{
+      const layer = makeLayer(ld.name, state.gridW, state.gridH);
+      layer.id = ld.id; layer.visible = ld.visible; layer.opacity = ld.opacity;
+      layer.ctx.putImageData(ld.data,0,0);
+      return layer;
+    });
+    state.selection = null;
+  }
+  function pushUndo(type, beforeSnap){
+    undoStack.push({type, snap: beforeSnap});
+    if(undoStack.length > MAX_HISTORY) undoStack.shift();
+    redoStack = [];
+    updateHistoryButtons();
+  }
+  function undo(){
+    if(!undoStack.length) return;
+    const entry = undoStack.pop();
+    const redoSnap = entry.type==='layer' ? captureLayerById(entry.snap.id) : captureProject();
+    redoStack.push({type: entry.type, snap: redoSnap});
+    if(entry.type==='layer') restoreLayerById(entry.snap); else restoreProject(entry.snap);
+    refreshAfterHistoryChange();
+  }
+  function redo(){
+    if(!redoStack.length) return;
+    const entry = redoStack.pop();
+    const undoSnap = entry.type==='layer' ? captureLayerById(entry.snap.id) : captureProject();
+    undoStack.push({type: entry.type, snap: undoSnap});
+    if(entry.type==='layer') restoreLayerById(entry.snap); else restoreProject(entry.snap);
+    refreshAfterHistoryChange();
+  }
+  function updateHistoryButtons(){
+    document.getElementById('undoBtn').disabled = document.getElementById('quickUndoBtn').disabled = undoStack.length === 0;
+    document.getElementById('redoBtn').disabled = document.getElementById('quickRedoBtn').disabled = redoStack.length === 0;
+  }
+  function refreshAfterHistoryChange(){ renderLayersPanel(); render(); updateHistoryButtons(); }
+
+  // ---------- Geometry ----------
+  function linePoints(x0,y0,x1,y1){
+    const points=[]; let dx=Math.abs(x1-x0), dy=-Math.abs(y1-y0);
+    let sx=x0<x1?1:-1, sy=y0<y1?1:-1; let err=dx+dy, x=x0, y=y0;
+    while(true){
+      points.push({x,y});
+      if(x===x1 && y===y1) break;
+      const e2=2*err;
+      if(e2>=dy){ err+=dy; x+=sx; }
+      if(e2<=dx){ err+=dx; y+=sy; }
+    }
+    return points;
+  }
+  function rectPoints(x0,y0,x1,y1,filled){
+    const points=[];
+    const minX=Math.min(x0,x1), maxX=Math.max(x0,x1);
+    const minY=Math.min(y0,y1), maxY=Math.max(y0,y1);
+    if(filled){
+      for(let y=minY;y<=maxY;y++) for(let x=minX;x<=maxX;x++) points.push({x,y});
+    } else {
+      for(let x=minX;x<=maxX;x++){ points.push({x,y:minY}); points.push({x,y:maxY}); }
+      for(let y=minY;y<=maxY;y++){ points.push({x:minX,y}); points.push({x:maxX,y}); }
+    }
+    return points;
+  }
+  function ellipsePoints(x0,y0,x1,y1,filled){
+    const minX=Math.min(x0,x1), maxX=Math.max(x0,x1);
+    const minY=Math.min(y0,y1), maxY=Math.max(y0,y1);
+    const cx=(minX+maxX)/2, cy=(minY+maxY)/2;
+    const rx=Math.max((maxX-minX)/2,0.5), ry=Math.max((maxY-minY)/2,0.5);
+    const pts=[]; const rowMinMax = new Map();
+    const steps = Math.max(64, Math.round((rx+ry)*8));
+    for(let i=0;i<=steps;i++){
+      const t=(i/steps)*Math.PI*2;
+      const px=Math.round(cx+rx*Math.cos(t)), py=Math.round(cy+ry*Math.sin(t));
+      if(filled){
+        const cur=rowMinMax.get(py);
+        if(!cur) rowMinMax.set(py,{min:px,max:px});
+        else { cur.min=Math.min(cur.min,px); cur.max=Math.max(cur.max,px); }
+      } else pts.push({x:px,y:py});
+    }
+    if(filled) rowMinMax.forEach((range,y)=>{ for(let x=range.min;x<=range.max;x++) pts.push({x,y}); });
+    return pts;
+  }
+  function mirroredPoints(x,y){
+    const pts=[{x,y}];
+    if(!state.symmetry.enabled) return pts;
+    const w=state.gridW, h=state.gridH, mode=state.symmetry.mode;
+    if(mode==='lr' || mode==='both') pts.push({x:w-1-x,y});
+    if(mode==='tb' || mode==='both') pts.push({x,y:h-1-y});
+    if(mode==='both') pts.push({x:w-1-x,y:h-1-y});
+    return pts;
+  }
+  function rectFromPoints(a,b){
+    const minX=Math.min(a.x,b.x), maxX=Math.max(a.x,b.x);
+    const minY=Math.min(a.y,b.y), maxY=Math.max(a.y,b.y);
+    return {x:minX,y:minY,w:maxX-minX+1,h:maxY-minY+1};
+  }
+
+  // ---------- Brush painting ----------
+  function paintBrushAt(cx, cy, mode, fillStyle, layerCtx){
+    const size = state.brushSize;
+    const offset = Math.floor((size-1)/2);
+    const centerIdx = (size-1)/2;
+    if(mode==='fill') layerCtx.fillStyle = fillStyle;
+    for(let dy=0; dy<size; dy++){
+      for(let dx=0; dx<size; dx++){
+        if(state.brushShape==='round' && size>2){
+          const ddx=dx-centerIdx, ddy=dy-centerIdx;
+          if(Math.sqrt(ddx*ddx+ddy*ddy) > size/2 - 0.3) continue;
+        }
+        const x=cx-offset+dx, y=cy-offset+dy;
+        if(!inBounds(x,y)) continue;
+        if(mode==='clear') layerCtx.clearRect(x,y,1,1); else layerCtx.fillRect(x,y,1,1);
+      }
+    }
+  }
+  function restorePixelFromBefore(x,y,layerCtx,beforeImageData){
+    if(!inBounds(x,y)) return;
+    const i=(y*state.gridW+x)*4;
+    const d=beforeImageData.data;
+    const px=layerCtx.createImageData(1,1);
+    px.data[0]=d[i]; px.data[1]=d[i+1]; px.data[2]=d[i+2]; px.data[3]=d[i+3];
+    layerCtx.putImageData(px,x,y);
+  }
+  function doPencilPaint(x,y,erase){
+    const layer = activeLayer();
+    const mode = erase ? 'clear' : 'fill';
+    const fillStyle = erase ? null : colorWithAlpha(state.primaryColor, state.brushOpacity);
+    if(state.pixelPerfect && !erase && state.brushSize===1 && !state.symmetry.enabled){
+      const h = state.pixelPerfectHistory;
+      if(h.length===2){
+        const p0=h[0], p1=h[1];
+        const dx=Math.abs(x-p0.x), dy=Math.abs(y-p0.y);
+        if(dx===1 && dy===1 && !(x===p1.x && y===p1.y)){
+          restorePixelFromBefore(p1.x,p1.y,layer.ctx,state.actionBeforeImageData);
+          h.shift();
+        }
+      }
+      paintBrushAt(x,y,mode,fillStyle,layer.ctx);
+      h.push({x,y});
+      if(h.length>2) h.shift();
+    } else {
+      mirroredPoints(x,y).forEach(p=> paintBrushAt(p.x,p.y,mode,fillStyle,layer.ctx));
+    }
+  }
+  function handleFreehandMove(x,y,erase){
+    const last = state.lastDragCell;
+    const pts = last ? linePoints(last.x,last.y,x,y) : [{x,y}];
+    pts.forEach(p=> doPencilPaint(p.x,p.y,erase));
+    state.lastDragCell = {x,y};
+  }
+  function floodFillLayer(layerCtx, sx, sy, color){
+    const w=state.gridW, h=state.gridH;
+    const imgData = layerCtx.getImageData(0,0,w,h);
+    const data = imgData.data;
+    const startIdx=(sy*w+sx)*4;
+    const tR=data[startIdx], tG=data[startIdx+1], tB=data[startIdx+2], tA=data[startIdx+3];
+    const {r,g,b,a} = color;
+    if(tR===r && tG===g && tB===b && tA===a) return;
+    const stack=[[sx,sy]];
+    while(stack.length){
+      const [x,y]=stack.pop();
+      if(x<0||x>=w||y<0||y>=h) continue;
+      const i=(y*w+x)*4;
+      if(data[i]!==tR||data[i+1]!==tG||data[i+2]!==tB||data[i+3]!==tA) continue;
+      data[i]=r; data[i+1]=g; data[i+2]=b; data[i+3]=a;
+      stack.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);
+    }
+    layerCtx.putImageData(imgData,0,0);
+  }
+
+  // ---------- Shape preview (line/rect/ellipse/gradient) ----------
+  function drawPreviewShape(endX, endY){
+    const layer = activeLayer();
+    layer.ctx.putImageData(state.actionBeforeImageData, 0, 0);
+    const tool = state.currentDragTool;
+    const fillStyle = colorWithAlpha(state.primaryColor, state.brushOpacity);
+    if(tool === 'gradient'){
+      const minX=Math.min(state.dragStart.x,endX), maxX=Math.max(state.dragStart.x,endX);
+      const minY=Math.min(state.dragStart.y,endY), maxY=Math.max(state.dragStart.y,endY);
+      const grad = layer.ctx.createLinearGradient(state.dragStart.x+0.5, state.dragStart.y+0.5, endX+0.5, endY+0.5);
+      grad.addColorStop(0, fillStyle);
+      grad.addColorStop(1, colorWithAlpha(state.primaryColor, 0));
+      layer.ctx.fillStyle = grad;
+      layer.ctx.fillRect(minX, minY, maxX-minX+1, maxY-minY+1);
+      return;
+    }
+    let pts=[];
+    if(tool==='line') pts=linePoints(state.dragStart.x,state.dragStart.y,endX,endY);
+    else if(tool==='rect') pts=rectPoints(state.dragStart.x,state.dragStart.y,endX,endY,false);
+    else if(tool==='rectFill') pts=rectPoints(state.dragStart.x,state.dragStart.y,endX,endY,true);
+    else if(tool==='ellipse') pts=ellipsePoints(state.dragStart.x,state.dragStart.y,endX,endY,false);
+    else if(tool==='ellipseFill') pts=ellipsePoints(state.dragStart.x,state.dragStart.y,endX,endY,true);
+    let allPts = pts;
+    if(state.symmetry.enabled){
+      const mirrored=[];
+      pts.forEach(p=> mirroredPoints(p.x,p.y).forEach(mp=>mirrored.push(mp)));
+      allPts = mirrored;
+    }
+    allPts.forEach(p=> paintBrushAt(p.x,p.y,'fill',fillStyle,layer.ctx));
+  }
+
+  // ---------- Selection ----------
+  function startSelectionInteraction(x,y){
+    const sel = state.selection;
+    if(sel && x>=sel.x && x<sel.x+sel.w && y>=sel.y && y<sel.y+sel.h){
+      state.selectionMoving = true;
+      const layer = activeLayer();
+      state.selectionFloatData = layer.ctx.getImageData(sel.x,sel.y,sel.w,sel.h);
+      layer.ctx.clearRect(sel.x,sel.y,sel.w,sel.h);
+      state.selectionDragBase = layer.ctx.getImageData(0,0,state.gridW,state.gridH);
+    } else {
+      state.selectionMoving = false;
+    }
+  }
+  function continueSelectionInteraction(x,y){
+    if(state.selectionMoving){
+      const layer = activeLayer();
+      layer.ctx.putImageData(state.selectionDragBase,0,0);
+      const sel = state.selection;
+      let nx = sel.x + (x - state.dragStart.x);
+      let ny = sel.y + (y - state.dragStart.y);
+      nx = Math.max(0, Math.min(nx, state.gridW - sel.w));
+      ny = Math.max(0, Math.min(ny, state.gridH - sel.h));
+      layer.ctx.putImageData(state.selectionFloatData, nx, ny);
+      state.selectionPreviewPos = {x:nx,y:ny};
+    } else {
+      state.selectionInProgress = rectFromPoints(state.dragStart,{x,y});
+    }
+  }
+  function endSelectionInteraction(x,y){
+    if(state.selectionMoving){
+      const sel = state.selection;
+      const pos = state.selectionPreviewPos || {x:sel.x,y:sel.y};
+      state.selection = {x:pos.x,y:pos.y,w:sel.w,h:sel.h};
+      state.selectionMoving = false;
+      state.selectionFloatData = null; state.selectionDragBase = null; state.selectionPreviewPos = null;
+    } else {
+      const r = state.selectionInProgress || rectFromPoints(state.dragStart,{x,y});
+      state.selection = (r.w>=1 && r.h>=1) ? r : null;
+      state.selectionInProgress = null;
+    }
+  }
+  function displaySelectionRect(){
+    if(state.selectionInProgress) return state.selectionInProgress;
+    if(state.selectionMoving && state.selectionPreviewPos) return {...state.selection, x:state.selectionPreviewPos.x, y:state.selectionPreviewPos.y};
+    return state.selection;
+  }
+
+  function selectAll(){ state.selection = {x:0,y:0,w:state.gridW,h:state.gridH}; render(); }
+  function deselect(){ state.selection = null; render(); }
+  function nudgeSelection(dx,dy){
+    const sel = state.selection;
+    if(!sel) return;
+    const nx = Math.max(0, Math.min(sel.x+dx, state.gridW-sel.w));
+    const ny = Math.max(0, Math.min(sel.y+dy, state.gridH-sel.h));
+    if(nx===sel.x && ny===sel.y) return;
+    const layer = activeLayer();
+    const before = layer.ctx.getImageData(0,0,state.gridW,state.gridH);
+    const floatData = layer.ctx.getImageData(sel.x,sel.y,sel.w,sel.h);
+    layer.ctx.clearRect(sel.x,sel.y,sel.w,sel.h);
+    layer.ctx.putImageData(floatData, nx, ny);
+    state.selection = {x:nx,y:ny,w:sel.w,h:sel.h};
+    pushUndo('layer',{id:layer.id,name:layer.name,visible:layer.visible,opacity:layer.opacity,data:before});
+    refreshAfterHistoryChange();
+  }
+
+  function copySelection(){
+    if(!state.selection){ showToast('Önce bir alan seç (V)'); return; }
+    const layer = activeLayer(); const sel = state.selection;
+    state.clipboard = { x:sel.x, y:sel.y, w:sel.w, h:sel.h, data: layer.ctx.getImageData(sel.x,sel.y,sel.w,sel.h) };
+    showToast('📋 Kopyalandı');
+  }
+  function cutSelection(){
+    if(!state.selection){ showToast('Önce bir alan seç (V)'); return; }
+    copySelection();
+    showToast('✂ Kesildi');
+    const layer = activeLayer();
+    const before = layer.ctx.getImageData(0,0,state.gridW,state.gridH);
+    const sel = state.selection;
+    layer.ctx.clearRect(sel.x,sel.y,sel.w,sel.h);
+    pushUndo('layer',{id:layer.id,name:layer.name,visible:layer.visible,opacity:layer.opacity,data:before});
+    refreshAfterHistoryChange();
+  }
+  function pasteClipboard(){
+    if(!state.clipboard){ showToast('Pano boş'); return; }
+    const layer = activeLayer();
+    const before = layer.ctx.getImageData(0,0,state.gridW,state.gridH);
+    const cb = state.clipboard;
+    layer.ctx.putImageData(cb.data, cb.x, cb.y);
+    state.selection = {x:cb.x,y:cb.y,w:cb.w,h:cb.h};
+    pushUndo('layer',{id:layer.id,name:layer.name,visible:layer.visible,opacity:layer.opacity,data:before});
+    refreshAfterHistoryChange();
+  }
+  function deleteSelectionContent(){
+    if(!state.selection) return;
+    const layer = activeLayer();
+    const before = layer.ctx.getImageData(0,0,state.gridW,state.gridH);
+    const sel = state.selection;
+    layer.ctx.clearRect(sel.x,sel.y,sel.w,sel.h);
+    pushUndo('layer',{id:layer.id,name:layer.name,visible:layer.visible,opacity:layer.opacity,data:before});
+    refreshAfterHistoryChange();
+  }
+
+  function pickColor(x,y){
+    const tmp=document.createElement('canvas'); tmp.width=state.gridW; tmp.height=state.gridH;
+    const tctx=tmp.getContext('2d'); tctx.imageSmoothingEnabled=false;
+    state.layers.forEach(l=>{ if(l.visible){ tctx.globalAlpha=l.opacity; tctx.drawImage(l.canvas,0,0); } });
+    tctx.globalAlpha=1;
+    const d=tctx.getImageData(x,y,1,1).data;
+    if(d[3]!==0){
+      const hex='#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join('');
+      setPrimaryColor(hex);
+    }
+    state.tool = state.lastTool;
+    updateToolButtonsUI();
+  }
+
+  // ---------- Color ----------
+  function setPrimaryColor(c){
+    state.primaryColor = c;
+    document.getElementById('colorPicker').value = c;
+    document.getElementById('colorHex').value = c.toUpperCase();
+    addRecentColor(c);
+    renderShadeRamp();
+    markSelectedSwatches();
+  }
+  function setSecondaryColor(c){
+    state.secondaryColor = c;
+    document.getElementById('secondaryPicker').value = c;
+  }
+  function swapColors(){
+    const fg = state.primaryColor;
+    setPrimaryColor(state.secondaryColor);
+    setSecondaryColor(fg);
+  }
+  function markSelectedSwatches(){
+    const c = state.primaryColor.toLowerCase();
+    document.querySelectorAll('#paletteSwatches .swatch').forEach(sw=>{
+      sw.classList.toggle('selected', sw.dataset.color === c);
+    });
+  }
+  function makeSwatch(c){
+    const sw = document.createElement('div');
+    sw.className = 'swatch'; sw.style.background = c; sw.title = c.toUpperCase();
+    sw.dataset.color = c.toLowerCase();
+    sw.addEventListener('click', ()=> setPrimaryColor(c));
+    sw.addEventListener('contextmenu', e=>{ e.preventDefault(); setSecondaryColor(c); });
+    return sw;
+  }
+  function addRecentColor(c){
+    state.recentColors = state.recentColors.filter(x=>x!==c);
+    state.recentColors.unshift(c);
+    if(state.recentColors.length > 12) state.recentColors.pop();
+    renderRecentSwatches();
+  }
+  function renderRecentSwatches(){
+    const el = document.getElementById('recentSwatches');
+    el.innerHTML = '';
+    state.recentColors.forEach(c=> el.appendChild(makeSwatch(c)));
+  }
+
+  // ---------- Tool selection ----------
+  function selectTool(newTool){
+    if(newTool === 'eyedropper'){
+      state.lastTool = (state.tool === 'eyedropper') ? state.lastTool : state.tool;
+    } else {
+      state.lastTool = newTool;
+    }
+    state.tool = newTool;
+    updateToolButtonsUI();
+  }
+  function updateToolButtonsUI(){
+    document.querySelectorAll('.tool-btn').forEach(btn=>{
+      btn.classList.toggle('active', btn.dataset.tool === state.tool);
+    });
+    updateStatus();
+  }
+  function setBrushSize(n){
+    state.brushSize = Math.min(4, Math.max(1, n));
+    document.querySelectorAll('#brushButtons .brush-btn').forEach(b=>{
+      b.classList.toggle('active', parseInt(b.dataset.size,10) === state.brushSize);
+    });
+    updateStatus();
+  }
+
+  // ---------- Status bar / toast ----------
+  function updateStatus(){
+    const toolBtn = document.querySelector('.tool-btn[data-tool="'+state.tool+'"]');
+    document.getElementById('sbTool').textContent = toolBtn ? toolBtn.textContent : state.tool;
+    document.getElementById('sbBrush').textContent = '🖌 '+state.brushSize+'px';
+    document.getElementById('sbPos').textContent = state.hover ? '📍 '+state.hover.x+', '+state.hover.y : '';
+    const sel = displaySelectionRect();
+    document.getElementById('sbSel').textContent = sel ? '▦ '+sel.w+'×'+sel.h : '';
+    document.getElementById('sbSize').textContent = state.gridW+'×'+state.gridH;
+    document.getElementById('sbZoom').textContent = Math.round(state.zoom*100)+'%';
+  }
+  let toastTimer = null;
+  function showToast(msg){
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=> el.classList.remove('show'), 1400);
+  }
+
+  // ---------- Canvas render ----------
+  function effSize(){ return Math.max(2, Math.round(state.baseSize * state.zoom)); }
+  function autoFitZoom(){
+    const area = document.querySelector('.canvas-area');
+    if(!area) return;
+    const availW = Math.max(50, area.clientWidth - 44);
+    const availH = Math.max(50, area.clientHeight - 44);
+    const naturalW = state.gridW * state.baseSize, naturalH = state.gridH * state.baseSize;
+    let zoom = Math.min(availW/naturalW, availH/naturalH, MAX_ZOOM) * 0.97;
+    zoom = Math.floor(Math.max(MIN_ZOOM, zoom) * 20) / 20;
+    state.zoom = zoom;
+    syncZoomUI();
+  }
+  function syncZoomUI(){
+    document.getElementById('zoomRange').value = state.zoom;
+    document.getElementById('zoomLabel').textContent = Math.round(state.zoom*100)+'%';
+  }
+  // Zoom while keeping the point under (ax, ay) fixed on screen; defaults to the canvas area center.
+  function setZoom(z, ax, ay){
+    z = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
+    if(ax === undefined){
+      const ar = canvasArea.getBoundingClientRect();
+      ax = ar.left + ar.width/2; ay = ar.top + ar.height/2;
+    }
+    const r1 = canvas.getBoundingClientRect();
+    const fx = (ax - r1.left) / r1.width, fy = (ay - r1.top) / r1.height;
+    state.zoom = z;
+    syncZoomUI();
+    render();
+    const r2 = canvas.getBoundingClientRect();
+    canvasArea.scrollLeft += r2.left + fx*r2.width - ax;
+    canvasArea.scrollTop += r2.top + fy*r2.height - ay;
+  }
+  // Step by whole cell pixels so every step is visible, even at tiny zoom levels.
+  function zoomStep(dir, ax, ay){
+    const es = effSize();
+    const step = Math.max(1, Math.round(es*0.15));
+    setZoom(Math.max(2, es + dir*step) / state.baseSize, ax, ay);
+  }
+  function fitToScreen(){ autoFitZoom(); render(); }
+  function render(){
+    const es = effSize();
+    canvas.width = state.gridW * es;
+    canvas.height = state.gridH * es;
+    canvas.style.width = canvas.width + 'px';
+    canvas.style.height = canvas.height + 'px';
+    ctx.imageSmoothingEnabled = false;
+    wrapper.style.backgroundSize = (es*2)+'px '+(es*2)+'px, '+(es*2)+'px '+(es*2)+'px, '+(es*2)+'px '+(es*2)+'px, '+(es*2)+'px '+(es*2)+'px';
+    wrapper.style.backgroundPosition = '0 0, 0 '+es+'px, '+es+'px -'+es+'px, -'+es+'px 0px';
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    state.layers.forEach(l=>{
+      if(!l.visible) return;
+      ctx.globalAlpha = l.opacity;
+      ctx.drawImage(l.canvas, 0,0, state.gridW, state.gridH, 0,0, canvas.width, canvas.height);
+    });
+    ctx.globalAlpha = 1;
+    if(state.sdv.enabled) drawStardewGhost(es);
+
+    if(state.showGrid && es >= 4){
+      ctx.strokeStyle = 'rgba(224,85,140,0.28)'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      for(let x=0; x<=state.gridW; x++){ ctx.moveTo(x*es+0.5,0); ctx.lineTo(x*es+0.5,canvas.height); }
+      for(let y=0; y<=state.gridH; y++){ ctx.moveTo(0,y*es+0.5); ctx.lineTo(canvas.width,y*es+0.5); }
+      ctx.stroke();
+    }
+    if(state.sdv.enabled && state.sdv.guides) drawStardewFrames(es);
+
+    const selRect = displaySelectionRect();
+    if(selRect){
+      ctx.save();
+      ctx.lineWidth = 1.5; ctx.setLineDash([4,4]);
+      ctx.strokeStyle = '#ffffff';
+      ctx.strokeRect(selRect.x*es+0.75, selRect.y*es+0.75, selRect.w*es-1.5, selRect.h*es-1.5);
+      ctx.lineDashOffset = 4;
+      ctx.strokeStyle = '#e0558c';
+      ctx.strokeRect(selRect.x*es+0.75, selRect.y*es+0.75, selRect.w*es-1.5, selRect.h*es-1.5);
+      ctx.restore();
+    }
+
+    if(state.hover && !state.dragging){
+      const {x,y} = state.hover;
+      ctx.strokeStyle = '#e0558c'; ctx.lineWidth = 2;
+      ctx.strokeRect(x*es+1, y*es+1, es-2, es-2);
+    }
+    updateStatus();
+  }
+
+  // ---------- Pointer events ----------
+  function getCellFromEvent(e){
+    const rect = canvas.getBoundingClientRect();
+    const es = effSize();
+    const px = (e.clientX-rect.left) * (canvas.width/rect.width);
+    const py = (e.clientY-rect.top) * (canvas.height/rect.height);
+    return { x: Math.floor(px/es), y: Math.floor(py/es) };
+  }
+
+  canvas.addEventListener('contextmenu', e=>e.preventDefault());
+  canvas.addEventListener('mousedown', e=>{ if(e.button===1) e.preventDefault(); }); // block middle-click autoscroll
+
+  canvas.addEventListener('pointerdown', e=>{
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    if(state.spaceHeld || e.button===1){
+      state.pan = { x:e.clientX, y:e.clientY, sl:canvasArea.scrollLeft, st:canvasArea.scrollTop };
+      canvas.classList.add('panning');
+      return;
+    }
+    const {x,y} = getCellFromEvent(e);
+    if(!inBounds(x,y)) return;
+    if(e.altKey){ pickColor(x,y); render(); return; }
+    const layer = activeLayer();
+    state.dragging = true;
+    state.currentDragTool = state.tool;
+    state.dragStart = {x,y};
+    state.lastDragCell = {x,y};
+    state.pixelPerfectHistory = [];
+    state.actionBeforeImageData = layer.ctx.getImageData(0,0,state.gridW,state.gridH);
+    state.actionBeforeLayerId = layer.id;
+
+    switch(state.currentDragTool){
+      case 'pencil': doPencilPaint(x,y, e.button===2); break;
+      case 'eraser': doPencilPaint(x,y, true); break;
+      case 'bucket': {
+        const rgb = hexToRgb(state.primaryColor);
+        floodFillLayer(layer.ctx, x, y, {r:rgb.r,g:rgb.g,b:rgb.b,a: e.button===2 ? 0 : Math.round(state.brushOpacity*255)});
+        break;
+      }
+      case 'eyedropper': pickColor(x,y); break;
+      case 'shade': doShadePaint(x,y, e.button===2); break;
+      case 'line': case 'rect': case 'rectFill': case 'ellipse': case 'ellipseFill': case 'gradient':
+        drawPreviewShape(x,y); break;
+      case 'select': startSelectionInteraction(x,y); break;
+    }
+    render();
+  });
+
+  canvas.addEventListener('pointermove', e=>{
+    if(state.pan){
+      canvasArea.scrollLeft = state.pan.sl - (e.clientX - state.pan.x);
+      canvasArea.scrollTop = state.pan.st - (e.clientY - state.pan.y);
+      return;
+    }
+    const {x,y} = getCellFromEvent(e);
+    const ib = inBounds(x,y);
+    state.hover = ib ? {x,y} : null;
+    if(state.dragging && ib){
+      const tool = state.currentDragTool;
+      if(tool==='pencil') handleFreehandMove(x,y, e.buttons===2);
+      else if(tool==='eraser') handleFreehandMove(x,y,true);
+      else if(tool==='shade') handleShadeMove(x,y, e.buttons===2);
+      else if(['line','rect','rectFill','ellipse','ellipseFill','gradient'].includes(tool)) drawPreviewShape(x,y);
+      else if(tool==='select') continueSelectionInteraction(x,y);
+    }
+    render();
+  });
+
+  window.addEventListener('pointerup', e=>{
+    if(state.pan){ state.pan = null; canvas.classList.remove('panning'); return; }
+    if(!state.dragging) return;
+    const {x,y} = getCellFromEvent(e);
+    const cx = Math.min(Math.max(x,0), state.gridW-1);
+    const cy = Math.min(Math.max(y,0), state.gridH-1);
+    const tool = state.currentDragTool;
+    if(tool==='select') endSelectionInteraction(cx,cy);
+    const layer = state.layers.find(l=>l.id===state.actionBeforeLayerId);
+    if(layer && state.actionBeforeImageData && !imageDataEqual(state.actionBeforeImageData, layer.ctx.getImageData(0,0,state.gridW,state.gridH))){
+      pushUndo('layer', { id: layer.id, name: layer.name, visible: layer.visible, opacity: layer.opacity, data: state.actionBeforeImageData });
+    }
+    state.dragging = false;
+    state.actionBeforeImageData = null;
+    state.actionBeforeLayerId = null;
+    state.lastDragCell = null;
+    render();
+    updateHistoryButtons();
+  });
+
+  canvas.addEventListener('pointerleave', ()=>{
+    if(!state.dragging){ state.hover = null; render(); }
+  });
+
+  // ---------- Layer management ----------
+  function renderLayersPanel(){
+    const el = document.getElementById('layersList');
+    el.innerHTML = '';
+    for(let i=state.layers.length-1; i>=0; i--){
+      const layer = state.layers[i];
+      const row = document.createElement('div');
+      row.className = 'layer-row' + (i===state.activeLayerIndex ? ' active' : '');
+      const eye = document.createElement('button');
+      eye.className = 'layer-eye'; eye.textContent = layer.visible ? '👁' : '🚫'; eye.title = 'Görünürlük';
+      eye.addEventListener('click', ev=>{ ev.stopPropagation(); toggleLayerVisibility(i); });
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'layer-name'; nameSpan.textContent = layer.name;
+      nameSpan.addEventListener('dblclick', ev=>{
+        ev.stopPropagation();
+        const newName = prompt('Katman adı:', layer.name);
+        if(newName){ layer.name = newName; renderLayersPanel(); }
+      });
+      row.appendChild(eye); row.appendChild(nameSpan);
+      row.addEventListener('click', ()=>{ state.activeLayerIndex = i; renderLayersPanel(); });
+      el.appendChild(row);
+    }
+    syncLayerOpacityUI();
+  }
+  function syncLayerOpacityUI(){
+    const layer = activeLayer();
+    if(!layer) return;
+    document.getElementById('layerOpacityRange').value = layer.opacity;
+    document.getElementById('layerOpacityLabel').textContent = Math.round(layer.opacity*100)+'%';
+  }
+  function addLayer(){
+    const before = captureProject();
+    const layer = makeLayer('Katman '+(state.layers.length+1), state.gridW, state.gridH);
+    state.layers.splice(state.activeLayerIndex+1, 0, layer);
+    state.activeLayerIndex = state.layers.indexOf(layer);
+    pushUndo('project', before);
+    refreshAfterHistoryChange();
+  }
+  function duplicateLayer(){
+    const before = captureProject();
+    const src = activeLayer();
+    const layer = makeLayer(src.name+' Kopya', state.gridW, state.gridH);
+    layer.ctx.drawImage(src.canvas,0,0);
+    layer.visible = src.visible; layer.opacity = src.opacity;
+    state.layers.splice(state.activeLayerIndex+1, 0, layer);
+    state.activeLayerIndex++;
+    pushUndo('project', before);
+    refreshAfterHistoryChange();
+  }
+  function deleteLayer(){
+    if(state.layers.length<=1) return;
+    const before = captureProject();
+    state.layers.splice(state.activeLayerIndex,1);
+    state.activeLayerIndex = Math.max(0, state.activeLayerIndex-1);
+    pushUndo('project', before);
+    refreshAfterHistoryChange();
+  }
+  function moveLayerUp(){
+    const i=state.activeLayerIndex, j=i+1;
+    if(j>=state.layers.length) return;
+    const before = captureProject();
+    [state.layers[i], state.layers[j]] = [state.layers[j], state.layers[i]];
+    state.activeLayerIndex = j;
+    pushUndo('project', before);
+    refreshAfterHistoryChange();
+  }
+  function moveLayerDown(){
+    const i=state.activeLayerIndex, j=i-1;
+    if(j<0) return;
+    const before = captureProject();
+    [state.layers[i], state.layers[j]] = [state.layers[j], state.layers[i]];
+    state.activeLayerIndex = j;
+    pushUndo('project', before);
+    refreshAfterHistoryChange();
+  }
+  function toggleLayerVisibility(index){
+    const before = captureProject();
+    state.layers[index].visible = !state.layers[index].visible;
+    pushUndo('project', before);
+    refreshAfterHistoryChange();
+  }
+
+  // ---------- Canvas transforms ----------
+  function transformLayerCanvas(srcCanvas, mode){
+    const w=srcCanvas.width, h=srcCanvas.height;
+    const outW = (mode==='rot90') ? h : w;
+    const outH = (mode==='rot90') ? w : h;
+    const out = document.createElement('canvas');
+    out.width = outW; out.height = outH;
+    const octx = out.getContext('2d');
+    octx.imageSmoothingEnabled = false;
+    octx.save();
+    if(mode==='flipH'){ octx.translate(outW,0); octx.scale(-1,1); }
+    else if(mode==='flipV'){ octx.translate(0,outH); octx.scale(1,-1); }
+    else if(mode==='rot90'){ octx.translate(outW,0); octx.rotate(Math.PI/2); }
+    octx.drawImage(srcCanvas,0,0);
+    octx.restore();
+    return out;
+  }
+  function applyCanvasTransform(mode){
+    const before = captureProject();
+    state.layers.forEach(layer=>{
+      const out = transformLayerCanvas(layer.canvas, mode);
+      layer.canvas = out; layer.ctx = out.getContext('2d'); layer.ctx.imageSmoothingEnabled = false;
+    });
+    if(mode==='rot90'){ const tmp=state.gridW; state.gridW=state.gridH; state.gridH=tmp; autoFitZoom(); }
+    state.selection = null;
+    pushUndo('project', before);
+    refreshAfterHistoryChange();
+    syncGridUIFromState();
+  }
+
+  // ---------- Grid resize ----------
+  function hasAnyContent(){
+    return state.layers.some(l=>{
+      const d = l.ctx.getImageData(0,0,state.gridW,state.gridH).data;
+      for(let i=3;i<d.length;i+=4){ if(d[i]!==0) return true; }
+      return false;
+    });
+  }
+  function applyGridResize(w,h){
+    w = Math.min(1024, Math.max(4, w|0));
+    h = Math.min(1024, Math.max(4, h|0));
+    const shrinking = w < state.gridW || h < state.gridH;
+    if(shrinking && !confirm('Tuvali küçültmek kenarlardaki çizimleri kırpabilir. Devam edilsin mi?')) return false;
+    const before = captureProject();
+    state.layers.forEach(layer=>{
+      const out = document.createElement('canvas');
+      out.width = w; out.height = h;
+      const octx = out.getContext('2d');
+      octx.imageSmoothingEnabled = false;
+      octx.drawImage(layer.canvas,0,0);
+      layer.canvas = out; layer.ctx = octx;
+    });
+    state.gridW = w; state.gridH = h;
+    state.selection = null;
+    autoFitZoom();
+    pushUndo('project', before);
+    refreshAfterHistoryChange();
+    return true;
+  }
+  function syncGridUIFromState(){
+    const presetSel = document.getElementById('gridPreset');
+    const presets = ['8','16','24','32','48','64','128','256','512'];
+    if(state.gridW===state.gridH && presets.includes(String(state.gridW))){
+      presetSel.value = String(state.gridW);
+      document.getElementById('customGridInputs').hidden = true;
+    } else {
+      presetSel.value = 'custom';
+      document.getElementById('customGridInputs').hidden = false;
+      document.getElementById('customW').value = state.gridW;
+      document.getElementById('customH').value = state.gridH;
+    }
+  }
+
+  // ---------- Export ----------
+  function exportScaleFor(size){
+    if(size<=64) return 12;
+    if(size<=128) return 8;
+    if(size<=256) return 4;
+    if(size<=512) return 2;
+    return 1;
+  }
+  function compositeCanvas(scale, transparent){
+    const out = document.createElement('canvas');
+    out.width = state.gridW*scale; out.height = state.gridH*scale;
+    const octx = out.getContext('2d');
+    octx.imageSmoothingEnabled = false;
+    if(!transparent){ octx.fillStyle = '#ffffff'; octx.fillRect(0,0,out.width,out.height); }
+    state.layers.forEach(l=>{
+      if(!l.visible) return;
+      octx.globalAlpha = l.opacity;
+      octx.drawImage(l.canvas, 0,0, state.gridW, state.gridH, 0,0, out.width, out.height);
+    });
+    octx.globalAlpha = 1;
+    return out;
+  }
+  function downloadCanvas(out, filename){
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = out.toDataURL('image/png');
+    link.click();
+  }
+  function exportPNG(){
+    const scale = exportScaleFor(Math.max(state.gridW, state.gridH));
+    downloadCanvas(compositeCanvas(scale, state.transparentExport), 'puki-art-'+Date.now()+'.png');
+  }
+
+  // ---------- Save / Load project ----------
+  function serializeProject(){
+    return { version:1, gridW: state.gridW, gridH: state.gridH, activeLayerIndex: state.activeLayerIndex,
+      layers: state.layers.map(l=>({ name:l.name, visible:l.visible, opacity:l.opacity, dataURL: l.canvas.toDataURL('image/png') })) };
+  }
+  function loadProjectData(json){
+    const promises = json.layers.map(ld => new Promise(resolve=>{
+      const img = new Image();
+      img.onload = ()=> resolve(img);
+      img.src = ld.dataURL;
+    }));
+    return Promise.all(promises).then(imgs=>{
+      state.gridW = json.gridW; state.gridH = json.gridH;
+      state.layers = json.layers.map((ld,i)=>{
+        const layer = makeLayer(ld.name, state.gridW, state.gridH);
+        layer.visible = ld.visible; layer.opacity = ld.opacity;
+        layer.ctx.drawImage(imgs[i],0,0);
+        return layer;
+      });
+      state.activeLayerIndex = Math.min(json.activeLayerIndex||0, state.layers.length-1);
+      state.selection = null;
+      undoStack = []; redoStack = [];
+      autoFitZoom();
+      updateHistoryButtons(); renderLayersPanel(); syncGridUIFromState(); render();
+    });
+  }
+  function listSavedProjects(){
+    try{ return JSON.parse(localStorage.getItem('pukiart_projects')||'[]'); }catch(e){ return []; }
+  }
+  function refreshProjectSelect(){
+    const sel = document.getElementById('savedProjectsSelect');
+    const names = listSavedProjects();
+    sel.innerHTML = '';
+    if(!names.length){
+      const opt=document.createElement('option'); opt.textContent='(kayıt yok)'; opt.value=''; sel.appendChild(opt);
+      return;
+    }
+    names.forEach(n=>{ const opt=document.createElement('option'); opt.value=n; opt.textContent=n; sel.appendChild(opt); });
+  }
+  function saveProject(){
+    const defaultName = 'Puki Art '+new Date().toLocaleDateString('tr-TR');
+    const name = prompt('Proje adı:', defaultName);
+    if(!name) return;
+    const names = listSavedProjects();
+    if(!names.includes(name)) names.push(name);
+    try{
+      localStorage.setItem('pukiart_projects', JSON.stringify(names));
+      localStorage.setItem('pukiart_project_'+name, JSON.stringify(serializeProject()));
+      refreshProjectSelect();
+      document.getElementById('savedProjectsSelect').value = name;
+      showToast('💾 Kaydedildi: '+name);
+    }catch(err){
+      alert('Kaydetme başarısız (depolama alanı dolu olabilir).');
+    }
+  }
+  function loadSelectedProject(){
+    const sel = document.getElementById('savedProjectsSelect');
+    const name = sel.value;
+    if(!name) return;
+    const raw = localStorage.getItem('pukiart_project_'+name);
+    if(!raw){ alert('Proje bulunamadı.'); return; }
+    if(hasAnyContent() && !confirm('Mevcut tuval değişecek. Kaydedilmemiş çalışma kaybolacak. Devam edilsin mi?')) return;
+    loadProjectData(JSON.parse(raw));
+  }
+  function deleteSelectedProject(){
+    const sel = document.getElementById('savedProjectsSelect');
+    const name = sel.value;
+    if(!name) return;
+    if(!confirm('"'+name+'" projesi silinsin mi?')) return;
+    const names = listSavedProjects().filter(n=>n!==name);
+    localStorage.setItem('pukiart_projects', JSON.stringify(names));
+    localStorage.removeItem('pukiart_project_'+name);
+    refreshProjectSelect();
+  }
+
+  // ---------- Image import ----------
+  const MAX_IMPORT_DIM = 1024;
+  function importImageFile(file){
+    const reader = new FileReader();
+    reader.onload = ev=>{
+      const img = new Image();
+      img.onload = ()=>{
+        let w = img.naturalWidth, h = img.naturalHeight;
+        if(w > MAX_IMPORT_DIM || h > MAX_IMPORT_DIM){
+          const scale = Math.min(MAX_IMPORT_DIM/w, MAX_IMPORT_DIM/h);
+          w = Math.max(1, Math.round(w*scale));
+          h = Math.max(1, Math.round(h*scale));
+        }
+        const msg = 'Görsel '+img.naturalWidth+'x'+img.naturalHeight+' boyutunda.\nTuval '+w+'x'+h+' olarak ayarlanıp görsel yeni bir katman olarak eklenecek.\nMevcut katmanlar bu boyuta göre kırpılabilir/genişletilebilir. Devam edilsin mi?';
+        if(!confirm(msg)) return;
+        const before = captureProject();
+        state.layers.forEach(layer=>{
+          const out=document.createElement('canvas'); out.width=w; out.height=h;
+          const octx=out.getContext('2d'); octx.imageSmoothingEnabled=false;
+          octx.drawImage(layer.canvas,0,0);
+          layer.canvas=out; layer.ctx=octx;
+        });
+        state.gridW=w; state.gridH=h;
+        const name = (file.name||'Görsel').replace(/\.[^.]+$/,'').slice(0,24) || 'Görsel';
+        const newLayer = makeLayer(name, w, h);
+        newLayer.ctx.drawImage(img,0,0,w,h);
+        state.layers.push(newLayer);
+        state.activeLayerIndex = state.layers.length-1;
+        state.selection = null;
+        autoFitZoom();
+        pushUndo('project', before);
+        refreshAfterHistoryChange();
+        syncGridUIFromState();
+      };
+      img.onerror = ()=> alert('Görsel yüklenemedi.');
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ---------- White to transparent ----------
+  function whiteToTransparent(){
+    const layer = activeLayer();
+    const w=state.gridW, h=state.gridH;
+    const tolerance = parseFloat(document.getElementById('whiteToleranceRange').value);
+    const before = layer.ctx.getImageData(0,0,w,h);
+    const imgData = layer.ctx.getImageData(0,0,w,h);
+    const d = imgData.data;
+    let changed=false;
+    for(let i=0;i<d.length;i+=4){
+      const a=d[i+3];
+      if(a===0) continue;
+      const distColor = Math.max(255-d[i], 255-d[i+1], 255-d[i+2]);
+      if(distColor <= tolerance){
+        d[i+3]=0; changed=true;
+      } else if(distColor <= tolerance*2){
+        const t = (distColor - tolerance) / tolerance;
+        d[i+3] = Math.round(a*t); changed=true;
+      }
+    }
+    if(!changed) return;
+    layer.ctx.putImageData(imgData,0,0);
+    pushUndo('layer',{id:layer.id,name:layer.name,visible:layer.visible,opacity:layer.opacity,data:before});
+    refreshAfterHistoryChange();
+  }
+
+  // ---------- Stardew mode ----------
+  const SDV_TEMPLATES = { portrait1:[64,64], portrait6:[128,192], sprite1:[16,32], sprite16:[64,128] };
+  const SDV_EMOTIONS = ['Normal','Mutlu','Üzgün','Özel','Aşık','Kızgın'];
+  const SDV_DIRECTIONS = ['Aşağı','Sağ','Yukarı','Sol'];
+  const SDV_FRAME_SIZES = { '64x64':[64,64], '16x32':[16,32], '16x16':[16,16], '32x32':[32,32] };
+  // Guess the Stardew frame layout of the current canvas from its size.
+  function sdvCanvasFrame(){
+    const w = state.gridW, h = state.gridH;
+    if(w===16 && h%32===0) return { w:16, h:32, kind:'sprite' };
+    if(w===64 && h===64) return { w:64, h:64, kind:'portrait' };
+    if(w===64 && h%32===0) return { w:16, h:32, kind:'sprite' };
+    if(w%64===0 && h%64===0) return { w:64, h:64, kind:'portrait' };
+    return null;
+  }
+  function sdvFrameLabel(kind, index, row, col){
+    if(kind==='portrait') return SDV_EMOTIONS[index] || ('#'+(index+1));
+    return col===0 ? (SDV_DIRECTIONS[row] || ('#'+(index+1))) : String(index+1);
+  }
+  function drawStardewFrames(es){
+    const f = sdvCanvasFrame();
+    if(!f) return;
+    const cols = Math.floor(state.gridW/f.w), rows = Math.floor(state.gridH/f.h);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(201,24,74,0.85)'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for(let c=1; c<cols; c++){ ctx.moveTo(c*f.w*es,0); ctx.lineTo(c*f.w*es,canvas.height); }
+    for(let r=1; r<rows; r++){ ctx.moveTo(0,r*f.h*es); ctx.lineTo(canvas.width,r*f.h*es); }
+    ctx.stroke();
+    if(f.w*es >= 48){
+      ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textBaseline = 'top';
+      for(let r=0; r<rows; r++) for(let c=0; c<cols; c++){
+        const label = sdvFrameLabel(f.kind, r*cols+c, r, c);
+        const tx = c*f.w*es+4, ty = r*f.h*es+3, tw = ctx.measureText(label).width;
+        ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillRect(tx-2, ty-1, tw+4, 14);
+        ctx.fillStyle = '#c9184a'; ctx.fillText(label, tx, ty);
+      }
+    }
+    ctx.restore();
+  }
+  function sdvRef(){ return state.sdv.refs[state.sdv.refIndex] || null; }
+  function sdvRefFrame(ref){
+    const W = ref.img.naturalWidth, H = ref.img.naturalHeight, mode = state.sdv.frameMode;
+    let fw = W, fh = H;
+    if(SDV_FRAME_SIZES[mode]){ fw = SDV_FRAME_SIZES[mode][0]; fh = SDV_FRAME_SIZES[mode][1]; }
+    else if(mode==='auto'){
+      if(/portraits/i.test(ref.path) || W===128){ fw = 64; fh = 64; }
+      else if(W===64 && H>64){ fw = 16; fh = 32; }
+    }
+    fw = Math.min(fw, W); fh = Math.min(fh, H);
+    const cols = Math.max(1, Math.floor(W/fw)), rows = Math.max(1, Math.floor(H/fh));
+    const count = cols*rows;
+    const idx = Math.min(Math.max(0, state.sdv.refFrame), count-1);
+    return { sx:(idx%cols)*fw, sy:Math.floor(idx/cols)*fh, w:fw, h:fh, idx, count, cols };
+  }
+  // Same frame index lands in the same slot when the canvas is a sheet with matching frame size.
+  function sdvTargetPos(fr){
+    const f = sdvCanvasFrame();
+    if(f && f.w===fr.w && f.h===fr.h){
+      const cols = Math.floor(state.gridW/f.w), total = cols*Math.floor(state.gridH/f.h);
+      if(fr.idx < total) return { x:(fr.idx%cols)*f.w, y:Math.floor(fr.idx/cols)*f.h };
+    }
+    return { x:0, y:0 };
+  }
+  function drawStardewGhost(es){
+    const ref = sdvRef();
+    if(!state.sdv.ghost || !ref) return;
+    const fr = sdvRefFrame(ref), pos = sdvTargetPos(fr);
+    ctx.globalAlpha = state.sdv.ghostOpacity;
+    ctx.drawImage(ref.img, fr.sx, fr.sy, fr.w, fr.h, pos.x*es, pos.y*es, fr.w*es, fr.h*es);
+    ctx.globalAlpha = 1;
+  }
+  function sdvRefLabel(ref){
+    const parts = ref.path.split('/');
+    return (parts.length>1 ? parts.slice(1).join('/') : ref.path).replace(/\.png$/i,'');
+  }
+  function buildSdvRefSelect(){
+    const sel = document.getElementById('sdvRefSelect');
+    const q = document.getElementById('sdvRefFilter').value.trim().toLocaleLowerCase('tr-TR');
+    sel.innerHTML = '';
+    const matches = [];
+    state.sdv.refs.forEach((ref,i)=>{
+      const label = sdvRefLabel(ref);
+      if(q && !label.toLocaleLowerCase('tr-TR').includes(q)) return;
+      const opt = document.createElement('option');
+      opt.value = i; opt.textContent = label+' ('+ref.img.naturalWidth+'×'+ref.img.naturalHeight+')';
+      sel.appendChild(opt);
+      matches.push(i);
+    });
+    if(!matches.length){
+      const opt = document.createElement('option'); opt.value = ''; opt.textContent = state.sdv.refs.length ? '(eşleşme yok)' : '(referans yok)';
+      sel.appendChild(opt);
+      return;
+    }
+    if(!matches.includes(state.sdv.refIndex)){ state.sdv.refIndex = matches[0]; state.sdv.refFrame = 0; }
+    sel.value = state.sdv.refIndex;
+  }
+  function renderSdvPreview(){
+    const cv = document.getElementById('sdvRefPreview');
+    const info = document.getElementById('sdvRefInfo');
+    const ref = sdvRef();
+    if(!ref){
+      cv.hidden = true;
+      info.textContent = 'Stardew characters klasöründen PNG yükle (portreler Portraits klasöründe).';
+      return;
+    }
+    cv.hidden = false;
+    const W = ref.img.naturalWidth, H = ref.img.naturalHeight;
+    const s = W > 184 ? 184/W : Math.floor(184/W);
+    state.sdv.previewScale = s;
+    cv.width = Math.round(W*s); cv.height = Math.round(H*s);
+    const pc = cv.getContext('2d');
+    pc.imageSmoothingEnabled = false;
+    pc.drawImage(ref.img, 0, 0, cv.width, cv.height);
+    const fr = sdvRefFrame(ref);
+    pc.strokeStyle = 'rgba(224,85,140,0.5)'; pc.lineWidth = 1;
+    pc.beginPath();
+    for(let x=fr.w; x<W; x+=fr.w){ pc.moveTo(Math.round(x*s)+0.5,0); pc.lineTo(Math.round(x*s)+0.5,cv.height); }
+    for(let y=fr.h; y<H; y+=fr.h){ pc.moveTo(0,Math.round(y*s)+0.5); pc.lineTo(cv.width,Math.round(y*s)+0.5); }
+    pc.stroke();
+    pc.strokeStyle = '#c9184a'; pc.lineWidth = 2;
+    pc.strokeRect(fr.sx*s+1, fr.sy*s+1, fr.w*s-2, fr.h*s-2);
+    const isPortrait = fr.w===64 && fr.h===64;
+    const name = isPortrait ? (SDV_EMOTIONS[fr.idx] || '#'+(fr.idx+1))
+      : (fr.w===16 && fr.h===32 ? (SDV_DIRECTIONS[Math.floor(fr.idx/fr.cols)] || '') + ' #'+(fr.idx+1) : '#'+(fr.idx+1));
+    info.textContent = ref.name+' · '+W+'×'+H+' · Kare '+(fr.idx+1)+'/'+fr.count+' ('+fr.w+'×'+fr.h+') · '+name;
+  }
+  function sdvRefsChanged(){ buildSdvRefSelect(); renderSdvPreview(); render(); }
+  function loadSdvRefs(fileList){
+    const files = Array.from(fileList).filter(f=> /\.png$/i.test(f.name));
+    if(!files.length){ showToast('PNG bulunamadı'); return; }
+    Promise.all(files.map(f=> new Promise(resolve=>{
+      const url = URL.createObjectURL(f);
+      const img = new Image();
+      img.onload = ()=> resolve({ name: f.name.replace(/\.png$/i,''), path: f.webkitRelativePath || f.name, img, url });
+      img.onerror = ()=>{ URL.revokeObjectURL(url); resolve(null); };
+      img.src = url;
+    }))).then(list=>{
+      state.sdv.refs.forEach(r=> URL.revokeObjectURL(r.url));
+      state.sdv.refs = list.filter(Boolean).sort((a,b)=> a.path.localeCompare(b.path));
+      state.sdv.refIndex = state.sdv.refs.length ? 0 : -1;
+      state.sdv.refFrame = 0;
+      document.getElementById('sdvRefFilter').value = '';
+      sdvRefsChanged();
+      showToast('🌾 '+state.sdv.refs.length+' referans yüklendi');
+    });
+  }
+  function sdvFrameCanvas(ref, fr){
+    const c = document.createElement('canvas');
+    c.width = fr.w; c.height = fr.h;
+    const cc = c.getContext('2d');
+    cc.drawImage(ref.img, fr.sx, fr.sy, fr.w, fr.h, 0, 0, fr.w, fr.h);
+    return c;
+  }
+  function sdvFrameToLayer(){
+    const ref = sdvRef();
+    if(!ref){ showToast('Önce referans yükle'); return; }
+    const fr = sdvRefFrame(ref);
+    if((fr.w > state.gridW || fr.h > state.gridH)
+      && confirm('Tuval bu kareden küçük. Tuval '+Math.max(fr.w,state.gridW)+'×'+Math.max(fr.h,state.gridH)+' yapılsın mı?')){
+      if(!applyGridResize(Math.max(fr.w,state.gridW), Math.max(fr.h,state.gridH))) return;
+      syncGridUIFromState();
+    }
+    const pos = sdvTargetPos(fr);
+    const before = captureProject();
+    const layer = makeLayer('Ref: '+ref.name+' #'+(fr.idx+1), state.gridW, state.gridH);
+    layer.ctx.drawImage(ref.img, fr.sx, fr.sy, fr.w, fr.h, pos.x, pos.y, fr.w, fr.h);
+    state.layers.splice(state.activeLayerIndex+1, 0, layer);
+    state.activeLayerIndex = state.layers.indexOf(layer);
+    pushUndo('project', before);
+    refreshAfterHistoryChange();
+    showToast('📋 Kare yeni katman olarak eklendi');
+  }
+  function sdvPaletteFromRef(){
+    const ref = sdvRef();
+    if(!ref){ showToast('Önce referans yükle'); return; }
+    const fr = sdvRefFrame(ref);
+    const d = sdvFrameCanvas(ref, fr).getContext('2d').getImageData(0, 0, fr.w, fr.h).data;
+    const found = new Set();
+    for(let i=0; i<d.length && found.size<CUSTOM_PALETTE_MAX; i+=4){
+      if(d[i+3]===0) continue;
+      found.add(rgbToHex(d[i],d[i+1],d[i+2]));
+    }
+    if(!found.size){ showToast('Bu karede renk yok'); return; }
+    if(createPalette(Array.from(found), ref.name+' #'+(fr.idx+1))) showToast('🎨 '+found.size+' renk alındı');
+  }
+  function sdvApplyTemplate(){
+    const [w,h] = SDV_TEMPLATES[document.getElementById('sdvTemplate').value];
+    if(state.gridW===w && state.gridH===h){ showToast('Tuval zaten '+w+'×'+h); return; }
+    if(applyGridResize(w,h)){ syncGridUIFromState(); showToast('🌾 Tuval '+w+'×'+h); }
+  }
+  function exportStardewPNG(){
+    downloadCanvas(compositeCanvas(1, true), 'stardew-'+state.gridW+'x'+state.gridH+'-'+Date.now()+'.png');
+  }
+  // ---------- Stardew character generator (portrait + walking sprite) ----------
+  // Procedural characters in the style of the reference files: colored outlines (each region's darkest
+  // tone, never pure black), 5-step hue-shifted ramps, light from the top-left.
+  const SDV_SKINS = ['#ffe3cc','#ffd2ab','#f3b98e','#d99566','#a8673f','#74452b'];
+  const SDV_HAIRS = ['#6b3a1f','#2b2230','#e8b84a','#c2502a','#8a4fd0','#3d6fd6','#e36aa8','#d8d4dc','#4e8a3a','#9a5a30'];
+  const SDV_EYE_COLORS = ['#3c7fd8','#3aa860','#7a4a2a','#8a52c8','#6c7a86','#2c9aa0'];
+  const SDV_SHIRTS = ['#3c78d8','#d84a4a','#4aa860','#e8c040','#8a52c8','#e87aa8','#3a3a4a','#f0f0e8','#d8803a','#2c9aa0'];
+  const SDV_SHIRTS2 = ['#3a4a6a','#5a4030','#2f3a2f','#6a6a7a','#8a5a3a','#2c4a7a','#4a3a5a'];
+  const SDV_ACCENTS = ['#e84a5f','#f2c14e','#4a90d9','#6abe30','#9b59b6','#f4f4f4','#2b2b3a'];
+  const STUDIO_SCHEMA = [
+    { title:'Yüz', items:[
+      { k:'gender', label:'Cinsiyet', opts:[['female','Kadın'],['male','Erkek']] },
+      { k:'face', label:'Yüz Şekli', opts:[['round','Yuvarlak'],['oval','Oval'],['square','Köşeli'],['heart','Kalp']] },
+      { k:'build', label:'Vücut', opts:[['slim','İnce'],['normal','Normal'],['broad','Geniş']] },
+      { k:'nose', label:'Burun', opts:[['small','Küçük'],['button','Kalkık'],['long','Uzun'],['wide','Geniş']] },
+      { k:'mouth', label:'Ağız', opts:[['small','Küçük'],['normal','Normal'],['wide','Geniş'],['full','Dolgun']] },
+      { k:'ears', label:'Kulak', opts:[['normal','Normal'],['elf','Sivri (Elf)']] },
+      { k:'age', label:'Yaş', opts:[['young','Genç'],['adult','Yetişkin'],['old','Yaşlı']] },
+    ]},
+    { title:'Gözler ve Kaşlar', items:[
+      { k:'eyeShape', label:'Göz Şekli', opts:[['round','Yuvarlak'],['almond','Badem'],['sleepy','Uykulu'],['wide','İri Açık']] },
+      { k:'eyeSize', label:'Göz Boyu', opts:[['small','Küçük'],['normal','Normal'],['big','Büyük']] },
+      { k:'brows', label:'Kaşlar', opts:[['thin','İnce'],['normal','Normal'],['thick','Kalın'],['arched','Kavisli']] },
+      { k:'eyeGap', label:'Göz Arası', type:'range', min:3, max:6 },
+    ]},
+    { title:'Saç ve Sakal', items:[
+      { k:'hair', label:'Saç Stili', opts:[['short','Kısa'],['sidepart','Yana Taranmış'],['bangs','Kâküllü'],['spiky','Dikenli'],['curly','Kıvırcık'],['mohawk','Mohikan'],['bob','Küt (Bob)'],['long','Uzun Düz'],['wavy','Uzun Dalgalı'],['bun','Topuz'],['ponytail','At Kuyruğu'],['twintails','Çift Kuyruk'],['bald','Kel']] },
+      { k:'facialHair', label:'Sakal', opts:[['none','Yok'],['stubble','Kirli Sakal'],['mustache','Bıyık'],['goatee','Keçi Sakalı'],['beard','Gür Sakal']] },
+    ]},
+    { title:'Kıyafet ve Aksesuar', items:[
+      { k:'outfit', label:'Kıyafet', opts:[['tshirt','Tişört'],['vneck','V Yaka'],['collar','Gömlek'],['hoodie','Kapüşonlu'],['sweater','Balıkçı Yaka'],['jacket','Ceket'],['overalls','Tulum'],['tank','Atlet']] },
+      { k:'hat', label:'Başlık', opts:[['none','Yok'],['cap','Kasket'],['beanie','Bere'],['straw','Hasır Şapka'],['bow','Fiyonk'],['headband','Saç Bandı']] },
+      { k:'glasses', label:'Gözlük', opts:[['none','Yok'],['round','Yuvarlak'],['square','Köşeli'],['sun','Güneş Gözlüğü']] },
+    ]},
+    { title:'Renkler', kind:'colors', items:[
+      { k:'skin', label:'Ten', type:'color' }, { k:'hairColor', label:'Saç', type:'color' }, { k:'eyes', label:'Göz', type:'color' },
+      { k:'shirt', label:'Giysi', type:'color' }, { k:'shirt2', label:'İkincil / Pantolon', type:'color' }, { k:'accent', label:'Aksesuar', type:'color' },
+    ]},
+    { title:'Ayrıntılar', kind:'checks', items:[
+      { k:'lashes', label:'Kirpik', type:'check' }, { k:'blush', label:'Allık', type:'check' }, { k:'freckles', label:'Çil', type:'check' },
+      { k:'mole', label:'Ben', type:'check' }, { k:'earring', label:'Küpe', type:'check' }, { k:'necklace', label:'Kolye', type:'check' },
+      { k:'scarf', label:'Atkı', type:'check' },
+    ]},
+  ];
+  const STUDIO_ITEMS = [].concat(...STUDIO_SCHEMA.map(g=> g.items));
+  const STUDIO_PALETTES = { skin:SDV_SKINS, hairColor:SDV_HAIRS, eyes:SDV_EYE_COLORS, shirt:SDV_SHIRTS, shirt2:SDV_SHIRTS2, accent:SDV_ACCENTS };
+  const STUDIO_CHANCE = { lashes:0.5, blush:0.35 };
+  const STUDIO_HAIR_BY_GENDER = {
+    female:['sidepart','bangs','curly','bob','long','wavy','bun','ponytail','twintails'],
+    male:['short','sidepart','bangs','spiky','curly','mohawk','ponytail','bald'] };
+  // Blends a lighting dot product across the level thresholds instead of snapping, for soft gradients.
+  const sdvSoft = (dot, ts, w)=> 1+ts.reduce((s,t)=> s+Math.min(1, Math.max(0, (dot-t)/w+0.5)), 0);
+  function sdvRng(seed){
+    let a = seed>>>0;
+    return ()=>{ a = (a+0x6D2B79F5)>>>0; let t = a; t = Math.imul(t^(t>>>15), t|1); t ^= t+Math.imul(t^(t>>>7), t|61); return ((t^(t>>>14))>>>0)/4294967296; };
+  }
+  // [outline, shadow2, shadow1, base, light]
+  function sdvRamp(hex){
+    const {r,g,b} = hexToRgb(hex), c = rgbToHsl(r,g,b);
+    const mk = (dl, dh, ds)=>{
+      const o = hslToRgb(((c.h+dh)%1+1)%1, Math.min(1,Math.max(0,c.s+ds)), Math.min(0.97,Math.max(0.04,c.l+dl)));
+      return [o.r,o.g,o.b];
+    };
+    return [ mk(-Math.max(0.3, c.l*0.62), -0.05, 0.2), mk(-0.2, -0.03, 0.08), mk(-0.1, -0.015, 0.04), [r,g,b], mk(0.08, 0.015, -0.04) ];
+  }
+  function sdvMix(a, b, t){ return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t]; }
+  // Region map -> pixels. Region ids double as z-order: an edge against empty space gets the darkest tone
+  // (softened on the lit top-left side), an edge drawn over a lower region gets a softer inner line.
+  function sdvPaint(W, H, reg, rampOf, levelOf, openBottom){
+    const px = new Uint8ClampedArray(W*H*4);
+    const at = (x,y)=> (x<0 || x>=W || y<0) ? 0 : y>=H ? (openBottom ? reg[(H-1)*W+x] : 0) : reg[y*W+x];
+    for(let y=0; y<H; y++) for(let x=0; x<W; x++){
+      const r = reg[y*W+x];
+      if(!r) continue;
+      const ramp = rampOf(r);
+      const l = at(x-1,y), rt = at(x+1,y), u = at(x,y-1), dn = at(x,y+1);
+      let c;
+      if(!l || !rt || !u || !dn) c = ((!u || !l) && rt && dn) ? sdvMix(ramp[0], ramp[1], 0.35) : ramp[0];
+      else if(l<r || rt<r || u<r || dn<r) c = sdvMix(ramp[0], ramp[1], 0.55);
+      else {
+        // Fractional levels blend neighbouring ramp tones (in thirds) for smoother shadow transitions.
+        const v = Math.max(1, Math.min(4, levelOf(x,y,r,at))), i = Math.floor(v), t = Math.round((v-i)*3)/3;
+        c = t ? sdvMix(ramp[i], ramp[i+1], t) : ramp[i];
+      }
+      const i = (y*W+x)*4;
+      px[i] = c[0]; px[i+1] = c[1]; px[i+2] = c[2]; px[i+3] = 255;
+    }
+    return px;
+  }
+
+  const P_HAIRB=1, P_INNER=2, P_BODY=3, P_NECK=4, P_EAR=5, P_FACE=6, P_COLLAR=7, P_STRAP=8, P_ACC=9, P_HAIRF=10, P_HAT=11;
+  function sdvGenPortrait(p, emotion){
+    const S = 64, reg = new Uint8Array(S*S), rnd = sdvRng(p.seed);
+    const inb = (x,y)=> x>=0 && x<S && y>=0 && y<S;
+    const set = (x,y,r)=>{ if(inb(x,y) && r>=reg[y*S+x]) reg[y*S+x] = r; };
+    const force = (x,y,r)=>{ if(inb(x,y)) reg[y*S+x] = r; };
+    const get = (x,y)=> inb(x,y) ? reg[y*S+x] : 0;
+    const dOf = x=> x+0.5-32;
+    const each = fn=>{ for(let y=0; y<S; y++) for(let x=0; x<S; x++){ const d = dOf(x); fn(x, y, d, Math.abs(d)); } };
+    const disc = (cx,cy,rad,r,useForce)=>{
+      for(let y=Math.floor(cy-rad); y<=Math.ceil(cy+rad); y++) for(let x=Math.floor(cx-rad); x<=Math.ceil(cx+rad); x++){
+        const dx = x+0.5-cx, dy = y+0.5-cy;
+        if(dx*dx+dy*dy<=rad*rad) (useForce ? force : set)(x,y,r);
+      }
+    };
+
+    // --- Head & body geometry ---
+    const [hw, chinHW, jawExp] = ({ round:[14,7,1.7], oval:[13,5,1.3], square:[15,9,2.4], heart:[14,4,1] })[p.face] || [14,7,1.7];
+    const headTop = 8, chinY = p.face==='oval' ? 45 : 44;
+    const fem = p.gender==='female';
+    let [nw, bodyW] = ({ slim:[5,25], normal:[6,28], broad:[7,31] })[p.build] || [6,28];
+    if(fem){ nw--; bodyW -= 3; }
+    const EW = ({ small:4, normal:5, big:6 })[p.eyeSize] || 5, CH = p.eyeSize==='big' ? 3 : 2;
+    const ey = p.eyeSize==='big' ? 25 : 26, ny = 32, my = chinY-6, sy = chinY+3;
+    const faceHW = y=>{
+      if(y<headTop || y>chinY) return -1;
+      const capEnd = headTop+7;
+      if(y<capEnd){ const t = (capEnd-y)/8; return Math.round(hw*Math.sqrt(1-t*t)); }
+      const jawStart = chinY-10;
+      if(y<=jawStart) return hw;
+      return Math.round(hw-(hw-chinHW)*Math.pow((y-jawStart)/(chinY-jawStart), jawExp));
+    };
+    each((x,y,d,ad)=>{ const h = faceHW(y); if(h>=0 && ad<h) set(x,y,P_FACE); });
+    const earRows = p.ears==='elf'
+      ? [[-5,4,4],[-4,3,4],[-3,2,4],[-2,1,3],[-1,1,3],[0,1,2],[1,1,2],[2,1,2],[3,1,2],[4,1,2],[5,1,1]]
+      : [[-1,1,1],[0,1,2],[1,1,2],[2,1,2],[3,1,2],[4,1,2],[5,1,1]];
+    earRows.forEach(([dy,a,b])=>{
+      const y = ey+dy, h = faceHW(y);
+      for(let k=a; k<=b; k++){ set(32-h-k,y,P_EAR); set(31+h+k,y,P_EAR); }
+    });
+    each((x,y,d,ad)=>{ if(y>=chinY-5 && y<=sy && ad<nw) set(x,y,P_NECK); });
+    const bodyHW = y=> y<sy ? -1 : Math.round(nw+3+(bodyW-nw-3)*Math.sqrt(Math.min(1,(y-sy)/9)));
+    each((x,y,d,ad)=>{ if(ad<bodyHW(y)) set(x,y,P_BODY); });
+
+    // --- Outfit ---
+    const o = p.outfit;
+    const vNeck = o==='vneck' || o==='collar' || o==='jacket';
+    if(o!=='sweater' && o!=='tank'){
+      each((x,y,d,ad)=>{
+        const k = y-sy;
+        if(k<0) return;
+        const hh = vNeck ? (k<8 ? nw-Math.floor(k*0.7) : 0) : (k<3 ? [nw-1,nw-2,nw-4][k] : 0);
+        if(ad<hh) force(x,y,P_NECK);
+      });
+    }
+    if(o==='tank'){
+      each((x,y,d,ad)=>{
+        if(get(x,y)!==P_BODY) return;
+        const keep = y<sy+8 ? (ad>=nw-1 && ad<=nw+2) : ad<=bodyW-6;
+        if(!keep) force(x,y,P_NECK);
+      });
+    }
+    if(o==='sweater') each((x,y,d,ad)=>{ if(y>chinY && y<=sy+2 && ad<=nw+1) set(x,y,P_COLLAR); });
+    if(o==='hoodie') each((x,y,d,ad)=>{ if(y>=chinY-6 && y<=sy+1 && ad>=nw+1 && ad<=nw+5) set(x,y,P_BODY); });
+    if(o==='jacket') each((x,y,d,ad)=>{ if(y>sy && get(x,y)===P_BODY && ad<3+(y-sy)*0.3) force(x,y,P_INNER); });
+    if(o==='overalls') each((x,y,d,ad)=>{
+      if(get(x,y)!==P_BODY) return;
+      if((y>sy && y<sy+10 && ad>=6 && ad<=8) || (y>=sy+10 && ad<=9)) force(x,y,P_STRAP);
+    });
+    if(o==='tshirt' || o==='vneck' || o==='hoodie' || o==='overalls'){
+      each((x,y)=>{
+        if(y>=sy && get(x,y)===P_BODY && (get(x-1,y)===P_NECK || get(x+1,y)===P_NECK || get(x,y-1)===P_NECK)) force(x,y,P_COLLAR);
+      });
+    }
+    if(o==='collar' || o==='jacket'){
+      [[sy-1,nw-1,nw+2],[sy,nw-2,nw+3],[sy+1,nw-3,nw+3],[sy+2,nw-3,nw+2],[sy+3,nw-2,nw+1],[sy+4,nw-1,nw]].forEach(([y,a,b])=>{
+        for(let x=0; x<S; x++){ const ad = Math.abs(dOf(x)); if(ad>=a && ad<=b) set(x,y,P_COLLAR); }
+      });
+    }
+    if(o==='hoodie'){ for(let y=sy+1; y<=sy+6; y++){ set(29,y,P_COLLAR); set(34,y,P_COLLAR); } }
+    if(p.scarf){
+      each((x,y,d,ad)=>{ if(y>=sy-2 && y<=sy+2 && ad<=nw+3+(y-sy+2)*0.6) set(x,y,P_ACC); });
+      for(let y=sy+3; y<=sy+11; y++) for(let x=32-nw-2; x<=32-nw+1; x++) set(x,y,P_ACC);
+    }
+
+    // --- Hair ---
+    const st = p.hair;
+    const vol = ({ spiky:3, wavy:3, curly:4 })[st] || 2;
+    const hcy = headTop+10, hrx = hw+2+(st==='curly' ? 2 : 0), hry = 11+vol;
+    const jag = x=> ((x*7+(p.seed%5))%4===0) ? 1 : 0;
+    let bang = null, sideBottom = 0, longEnd = 0, sideFlare = false;
+    if(st==='short'){ bang = x=> headTop+8+jag(x); sideBottom = ey-1; }
+    else if(st==='sidepart'){ bang = x=> Math.min(ey-2, headTop+7+Math.max(0,Math.round((x-(32-hw))*0.5)))+jag(x); sideBottom = ey+1; }
+    else if(st==='bangs'){ bang = x=> ey-3+(((x+1)%4<2) ? 1 : 0); sideBottom = ey+6; }
+    else if(st==='spiky'){ bang = x=> headTop+8+jag(x)*2; sideBottom = ey-2; }
+    else if(st==='curly'){ bang = x=> headTop+9+Math.round(Math.sin(x*1.3+p.seed)*1.5); sideBottom = ey+3; }
+    else if(st==='bob'){ bang = x=> ey-4+(((x+2)%5<2) ? 1 : 0); sideBottom = chinY-2; sideFlare = true; }
+    else if(st==='long' || st==='wavy'){ bang = x=> headTop+6+Math.round(Math.abs(dOf(x))*0.6)+(st==='wavy' ? jag(x) : 0); sideBottom = ey+4; longEnd = st==='wavy' ? 60 : 57; }
+    else if(st==='bun' || st==='ponytail' || st==='twintails'){ bang = x=> headTop+6+Math.round(Math.abs(dOf(x))*0.35)+jag(x); sideBottom = ey-1; }
+    else if(st==='mohawk'){ bang = x=> Math.abs(dOf(x))<=3 ? headTop+6 : -1; }
+    if(bang){
+      each((x,y,d,ad)=>{
+        const dy = (y+0.5-hcy)/hry, dx = d/(hrx+1);
+        if(st!=='mohawk' && y<hcy+2 && dx*dx+dy*dy<=1) set(x,y,P_HAIRB);
+        const cx2 = d/hrx;
+        if(y<hcy && cx2*cx2+dy*dy<=1 && y<bang(x)) set(x,y,P_HAIRF);
+        const fh = faceHW(y);
+        const outer = hrx+(sideFlare ? Math.max(0,Math.floor((y-ey)/4)) : 0);
+        if(sideBottom && y>=hcy-4 && y<=sideBottom && ad<=outer && ad>=fh-1-(y<ey ? 1 : 0)) set(x,y,P_HAIRF);
+      });
+    }
+    if(st==='mohawk') each((x,y,d,ad)=>{ if(y>=headTop-6 && y<headTop+7 && ad<=3 && !(y<headTop-3 && (x+y)%2)) set(x,y,P_HAIRF); });
+    if(st==='curly'){
+      for(let k=0; k<14; k++){
+        const a = Math.PI*k/13, cx = 32-Math.cos(a)*(hrx-1), cy = hcy-Math.sin(a)*(hry-1);
+        disc(cx, cy, 3, P_HAIRF);
+      }
+      for(let y=hcy; y<=sideBottom; y+=4){ disc(32-hrx, y, 2.5, P_HAIRF); disc(32+hrx, y, 2.5, P_HAIRF); }
+    }
+    if(longEnd){
+      for(let y=ey; y<=longEnd; y++){
+        const wave = st==='wavy' ? Math.round(Math.sin(y*0.55+p.seed)*1.2) : 0;
+        let outer = hw+3+(y>chinY ? Math.min(4,(y-chinY)/2) : 0)+wave;
+        if(y>longEnd-4) outer -= (y-(longEnd-4))*1.5;
+        const fh = faceHW(y), inner = fh>=0 ? fh-1 : nw+2;
+        for(let x=0; x<S; x++){
+          const ad = Math.abs(dOf(x));
+          if(ad>=inner && ad<=outer) set(x,y,P_HAIRF);
+          if(y<=longEnd-6 && ad<=hw+3) set(x,y,P_HAIRB);
+        }
+      }
+    }
+    if(st==='bun') disc(32, headTop-vol-2, 5.5, P_HAIRB);
+    if(st==='ponytail'){
+      for(let y=headTop+6; y<=52; y++){
+        const w = Math.max(1, 5-Math.floor((y-headTop-6)/10));
+        for(let x=31+hw+1; x<=31+hw+w; x++) set(x,y,P_HAIRB);
+      }
+    }
+    if(st==='twintails'){
+      [-1,1].forEach(s=>{
+        for(let y=ey-2; y<=56; y++){
+          const cx = 32+s*(hw+5+Math.sin((y-ey)*0.3)), w = 3-Math.max(0,(y-46)/4);
+          for(let x=0; x<S; x++) if(Math.abs(x+0.5-cx)<=w) set(x,y,P_HAIRB);
+        }
+        disc(32+s*(hw+5), ey-2, 2, P_HAT, true);
+      });
+    }
+    if(st==='spiky'){
+      for(let xc=32-hw; xc<=31+hw; xc+=5){
+        const h = 4+Math.floor(rnd()*4), top = headTop-vol-h, lean = xc<32 ? -1 : 1;
+        for(let y=top; y<=headTop+2; y++){
+          const half = 3*(y-top)/(h+3), c = xc+lean*(headTop+2-y)*0.3;
+          for(let x=Math.floor(c-half); x<=Math.ceil(c+half); x++) if(Math.abs(x+0.5-c)<=half+0.5) set(x,y,P_HAIRF);
+        }
+      }
+    }
+    if(st==='bald'){
+      for(let y=ey-6; y<=ey-1; y++){ const h = faceHW(y); for(let k=-1; k<=1; k++){ set(32-h+k,y,P_HAIRF); set(31+h-k,y,P_HAIRF); } }
+    }
+
+    // --- Headwear ---
+    const hat = p.hat;
+    if(hat==='cap'){
+      each((x,y,d,ad)=>{
+        const ex = d/(hw+2), ey2 = (y+0.5-(headTop+8))/9;
+        if(y<headTop+8 && ex*ex+ey2*ey2<=1) force(x,y,P_HAT);
+        if(y>=headTop+8 && y<=headTop+10 && ad<=hw+2+(y-headTop-8)) force(x,y,P_HAT);
+      });
+    } else if(hat==='beanie'){
+      each((x,y,d)=>{ const ex = d/(hw+2.5), ey2 = (y+0.5-(headTop+9))/11; if(y<headTop+10 && ex*ex+ey2*ey2<=1) force(x,y,P_HAT); });
+      disc(32, headTop-3, 3.2, P_HAT, true);
+    } else if(hat==='straw'){
+      each((x,y,d,ad)=>{
+        if(y>=headTop-4 && y<headTop+5 && ad<=hw-1 && !(y<headTop-2 && ad>hw-3)) force(x,y,P_HAT);
+        const ex = d/(hw+9), ey2 = (y+0.5-(headTop+6))/2.6;
+        if(ex*ex+ey2*ey2<=1) force(x,y,P_HAT);
+      });
+    } else if(hat==='bow'){
+      const bx = 32+hw-4, by = headTop+1;
+      for(let k=1; k<=5; k++){ const h = Math.floor((k+1)/2); for(let dy=-h; dy<=h; dy++){ force(bx-1-k, by+dy, P_HAT); force(bx+k, by+dy, P_HAT); } }
+      force(bx-1,by,P_HAT); force(bx,by,P_HAT); force(bx-1,by+1,P_HAT); force(bx,by+1,P_HAT);
+    } else if(hat==='headband'){
+      each((x,y,d)=>{
+        const yb = headTop+4+Math.round(d*d/60), r = get(x,y);
+        if((y===yb || y===yb+1) && (r===P_HAIRF || r===P_HAIRB || r===P_FACE)) force(x,y,P_HAT);
+      });
+    }
+
+    // --- Shading ---
+    const skinR = sdvRamp(p.skin), hairR = sdvRamp(p.hairColor), shirtR = sdvRamp(p.shirt), shirt2R = sdvRamp(p.shirt2), accR = sdvRamp(p.accent);
+    const collarR = sdvRamp(o==='collar' ? '#f2ede4' : rgbToHex(...shirtR[4]));
+    const hatR = hat==='straw' ? sdvRamp('#e6c26a') : accR;
+    const rampOf = r=> (r===P_HAIRB || r===P_HAIRF) ? hairR : r===P_BODY ? shirtR : (r===P_INNER || r===P_STRAP) ? shirt2R
+      : r===P_COLLAR ? collarR : r===P_ACC ? accR : r===P_HAT ? hatR : skinR;
+    const fy = (headTop+chinY)/2, fhh = (chinY-headTop)/2;
+    const clumps = 8+(p.seed%4), clumpOff = (p.seed%7)*0.13;
+    // Female chest: two spheres below the collarbone with a cleavage line and an under-bust shadow.
+    const br = ({ slim:4.5, normal:5, broad:5.5 })[p.build] || 5, brx = br*1.35, bx = brx*0.95+0.3, by = sy+10;
+    // Fabric is shaded like a cylinder lit from the left, with arm creases and shadows cast by the head.
+    const fabric = (x,y,d,r,u1,u2)=>{
+      let dot = -0.55*d/bodyW+0.45+(y<sy+4 ? 0.25 : 0)-Math.max(0,y-sy-12)*0.02, under = 9;
+      if(fem) [-1,1].forEach(s=>{
+        const dx = (d-s*bx)/brx, dy = (y+0.5-by)/br, q = dx*dx+dy*dy;
+        if(q<=1) dot = 0.65*(-0.45*dx-0.5*dy+0.74*Math.sqrt(1-q))+0.35*dot+0.1;
+        else if(dy>0.3) under = Math.min(under, q);
+      });
+      let lvl = sdvSoft(dot, [-0.05,0.3,0.9], 0.25);
+      if(fem){
+        if(under<1.7) lvl = Math.min(lvl, 1+(under-1)*2);
+        if(Math.abs(d)<1 && y+0.5>by-br*0.5 && y+0.5<by+br*0.7) lvl = Math.min(lvl, 1.67);
+      }
+      if(y>sy+6 && Math.abs((Math.abs(d)-(bodyW-7))-(y-sy-6)*0.35)<0.5) lvl = Math.min(lvl,2);
+      const casts = v=> v!==r && (v===P_NECK || v===P_FACE || v===P_HAIRF || v===P_ACC);
+      if(casts(u1)) lvl = Math.min(lvl,1.33);
+      else if(casts(u2)) lvl = Math.min(lvl,2);
+      return lvl;
+    };
+    const levelOf = (x,y,r,at)=>{
+      const d = dOf(x), u1 = at(x,y-1), u2 = at(x,y-2);
+      if(r===P_FACE){
+        // The face is lit like an ellipsoid; hair and hats cast a short shadow below them.
+        const nx = d/(hw+0.5), nyy = (y+0.5-fy)/fhh, nz = Math.sqrt(Math.max(0,1-nx*nx-nyy*nyy*0.6));
+        const dot = -0.45*nx-0.5*nyy+0.74*nz;
+        let lvl = sdvSoft(dot, [-0.12,0.38,0.97], 0.3);
+        const u3 = at(x,y-3), cast = v=> v===P_HAIRF || v===P_HAT;
+        if(cast(u1)) lvl = Math.min(lvl, d<0 ? 2 : 1.33);
+        else if(cast(u2)) lvl = Math.min(lvl, d<0 ? 2.67 : 2);
+        else if(cast(u3)) lvl = Math.min(lvl, 2.67);
+        return lvl;
+      }
+      if(r===P_EAR) return 2;
+      if(r===P_NECK){
+        if(y>=sy) return fabric(x,y,d,r,u1,u2);
+        return y<=chinY+1 ? 1 : y===chinY+2 ? 1.67 : (d<-2 ? 3 : d<0 ? 2.67 : 2);
+      }
+      if(r===P_HAIRF || r===P_HAIRB){
+        // Clumps radiate from above the crown; a highlight band follows the top of the head.
+        const f = Math.atan2(d, y+0.5-(headTop-8))*clumps/Math.PI*1.6+clumpOff, frac = f-Math.floor(f);
+        let lvl = frac<0.15 ? 2 : frac<0.3 ? 2.33 : frac>0.9 ? 2.67 : 3;
+        const band = y-(headTop+2)-Math.round(d*d/48);
+        if(band>=0 && band<=2 && frac>0.3 && frac<0.8 && d<hw*0.4) lvl = band===1 && frac>0.4 && frac<0.7 ? 4 : 3.67;
+        lvl -= Math.min(1, Math.max(0, (d-hw*0.3)/(hw*0.3)));
+        lvl -= Math.min(1, Math.max(0, (y-chinY-4)/8));
+        const below = at(x,y+1);
+        if(below===P_FACE || below===P_EAR) lvl = Math.min(lvl,2);
+        else if(at(x,y+2)===P_FACE) lvl = Math.min(lvl,2.67);
+        if(u1===P_HAT || u2===P_HAT) lvl = 1;
+        if(r===P_HAIRB) lvl--;
+        return lvl;
+      }
+      if(r===P_HAT){
+        let lvl = (d<-hw*0.3 && y<headTop+4) ? 4 : d>hw*0.4 ? 2 : 3;
+        if(hat==='cap' && y>=headTop+8) lvl = y===headTop+10 ? 1 : 2;
+        if(hat==='beanie' && y>=headTop+6 && y<headTop+10) lvl = x%2 ? 2 : 3;
+        return lvl;
+      }
+      if(r===P_COLLAR) return o==='sweater' ? (x%2 ? 2 : 3) : (d>0 ? 3 : 4);
+      let lvl = fabric(x,y,d,r,u1,u2);
+      if(r===P_INNER) lvl--;
+      if(r===P_ACC && y%3===0) lvl--;
+      return lvl;
+    };
+    const px = sdvPaint(S, S, reg, rampOf, levelOf, true);
+
+    // --- Details (painted on top; by default only onto the face so hair stays in front) ---
+    const put = (x,y,c,mode)=>{
+      if(!inb(x,y)) return;
+      const r = reg[y*S+x];
+      if(mode==='skin'){ if(r!==P_FACE && r!==P_EAR && r!==P_NECK) return; }
+      else if(mode==='solid'){ if(!r) return; }
+      else if(mode!=='any' && r!==P_FACE) return;
+      const i = (y*S+x)*4; px[i] = c[0]; px[i+1] = c[1]; px[i+2] = c[2]; px[i+3] = 255;
+    };
+    const sym = (x,y,c,mode)=>{ put(x,y,c,mode); put(63-x,y,c,mode); };
+    const pxAt = (x,y)=>{ const i = (y*S+x)*4; return [px[i],px[i+1],px[i+2]]; };
+    const sk = skinR, E = ['normal','happy','sad','unique','love','angry'][emotion] || 'normal';
+    const hm = ({ small:2, normal:3, wide:4, full:3 })[p.mouth] || 3, L = 32-hm;
+    const x0 = 32-p.eyeGap-EW;
+    const gold = [255,214,80], goldD = [200,140,40];
+
+    if(st==='mohawk') each((x,y,d,ad)=>{ if(y<headTop+8 && ad>3 && reg[y*S+x]===P_FACE && (x+y)%2===0) put(x,y,sdvMix(pxAt(x,y), hairR[2], 0.4)); });
+    if(hat==='straw') each((x,y,d,ad)=>{ if(y>=headTop+3 && y<=headTop+4 && ad<=hw-1 && reg[y*S+x]===P_HAT) put(x,y,accR[y===headTop+3 ? 3 : 2],'solid'); });
+    if(hat==='cap'){ put(31,headTop+4,accR[4],'solid'); put(32,headTop+4,accR[4],'solid'); put(31,headTop+5,sdvMix(accR[4],[255,255,255],0.6),'solid'); }
+    if(o==='overalls'){ sym(25, sy+9, gold, 'solid'); sym(25, sy+10, goldD, 'solid'); }
+    if(o==='collar'){
+      for(let y=sy+8; y<S; y++){ put(32, y, shirtR[1], 'solid'); if((y-sy)%4===1) put(31, y, collarR[3], 'solid'); }
+    }
+    if(o==='jacket'){ for(let y=sy+8; y<S; y+=5) sym(26, y, sdvMix(shirtR[0],[255,255,255],0.15), 'solid'); }
+    if(p.necklace){
+      let yEnd = sy-1;
+      for(let t=0; t<nw; t++){ const x = 32-nw+t, y = sy-1+Math.round(t*0.7); yEnd = y; if(reg[y*S+x]!==P_HAIRF) sym(x, y, gold, 'solid'); }
+      put(31, yEnd+1, accR[4], 'solid'); put(32, yEnd+1, accR[4], 'solid'); put(31, yEnd+2, accR[2], 'solid'); put(32, yEnd+2, accR[2], 'solid');
+    }
+
+    // Facial hair (before the mouth so the mouth stays on top).
+    const fhs = fem ? 'none' : p.facialHair;
+    if(fhs && fhs!=='none'){
+      each((x,y,d,ad)=>{
+        if(reg[y*S+x]!==P_FACE) return;
+        const fh = faceHW(y);
+        let on = false;
+        if(fhs==='beard') on = y>=my+1 || (y>=ny-1 && ad>=fh-3);
+        else if(fhs==='goatee') on = y>=my+2 && ad<=3.5;
+        else if(fhs==='stubble') on = (y>=my+1 || (y>=ny && ad>=fh-4) || (y>=my-2 && y<my && ad<=hm+1)) && (x+y)%2===0;
+        if(fhs!=='stubble' && ((y===my-2 && ad<=hm) || (y===my-1 && ad<=hm+1))) on = true;
+        if(!on) return;
+        if(fhs==='stubble'){ put(x,y,sdvMix(pxAt(x,y), hairR[1], 0.4)); return; }
+        const edge = get(x,y+1)!==P_FACE || get(x-1,y)!==P_FACE || get(x+1,y)!==P_FACE;
+        put(x,y, edge ? hairR[0] : y===my-1 ? hairR[1] : ((x+y)%3===0 ? hairR[2] : hairR[3]));
+      });
+    }
+
+    // Brows: shape per style, tilt per emotion.
+    const BL = EW+1, browY = ey-3-(E==='unique' ? 1 : 0);
+    for(let i=0; i<BL; i++){
+      const t = i/(BL-1);
+      let off = t<0.2 ? 1 : 0;
+      if(p.brows==='arched') off = Math.round(-1+2*Math.pow(2*t-1,2));
+      if(E==='sad') off = Math.round(1-3*t);
+      else if(E==='angry') off = Math.round(-1+3*t);
+      else if(E==='unique') off = t<0.2 ? 0 : -1;
+      const y = browY+off;
+      sym(x0+i, y, (p.brows==='thin' || t<0.15) ? hairR[1] : hairR[0]);
+      if(p.brows==='thick' || (p.brows==='normal' && t>0.6)) sym(x0+i, y+1, hairR[1]);
+    }
+
+    // Eyes
+    const irisR = sdvRamp(p.eyes);
+    const lashC = sdvMix(hairR[0],[30,18,34],0.55), sclera = [250,248,255], scleraSh = sdvMix(sclera, sk[2], 0.45), white = [255,255,255];
+    if(E==='love'){
+      sym(x0, ey+2, lashC); for(let i=1; i<EW-1; i++) sym(x0+i, ey+1, lashC); sym(x0+EW-1, ey+2, lashC);
+      if(p.lashes) sym(x0-1, ey+2, lashC);
+    } else {
+      let top = ey, rows = CH;
+      if(E==='unique'){ top = ey-1; rows = CH+1; }
+      else if(p.eyeShape==='sleepy'){ for(let i=0; i<EW; i++) sym(x0+i, top, sk[2]); top++; rows = Math.max(1, rows-1); }
+      if(E==='happy') rows = Math.max(1, rows-1);
+      for(let i=1; i<EW-1; i++) sym(x0+i, top-1, sk[2]);
+      // Iris stays centered in the eye (an off-center iris mirrored by sym() looks walleyed)
+      const IW = EW-2, iL = 1, pc = iL+Math.floor(IW/2), pc2 = IW%2 ? pc : pc-1;
+      const rounded = p.eyeShape!=='wide' && E!=='unique' && rows>=2;
+      for(let k=0; k<rows; k++) for(let i=0; i<EW; i++){
+        let c;
+        if(i>=iL && i<iL+IW){
+          c = k===0 ? irisR[1] : (k===rows-1 ? irisR[3] : irisR[2]);
+          if((i===pc || i===pc2) && (k<rows-1 || rows===1)) c = irisR[0];
+          if(i===iL && k===0 && rows>1) c = white;
+        } else c = k===0 ? scleraSh : sclera;
+        if(rounded && k===rows-1 && (i===0 || i===EW-1)) c = sk[2];
+        sym(x0+i, top+1+k, c);
+      }
+      for(let i=0; i<EW; i++) sym(x0+i, top, lashC);
+      if(p.eyeShape==='almond' || E==='sad'){ sym(x0, top, sk[2]); sym(x0, top+1, lashC); }
+      if(E==='angry'){ sym(x0+EW-1, top+1, lashC); sym(x0+EW-2, top+1, lashC); }
+      if(p.lashes){ sym(x0-1, top, lashC); sym(x0-1, top+1, lashC); }
+      for(let i=1; i<EW-1; i++) sym(x0+i, top+rows+1, E==='happy' ? sk[1] : sk[2]);
+    }
+
+    // Cheeks, freckles, mole
+    const cheekY = ey+CH+3;
+    if(p.blush || E==='love'){
+      const bc = sdvMix(sk[3], [255,90,120], E==='love' ? 0.5 : 0.22);
+      for(let i=0; i<EW-1; i++) sym(x0+i, cheekY, bc);
+      for(let i=1; i<EW-2; i++) sym(x0+i, cheekY+1, bc);
+      if(E==='love'){ const hatch = sdvMix(bc, sk[0], 0.35); sym(x0+1, cheekY, hatch); sym(x0+3, cheekY, hatch); }
+    }
+    if(p.freckles){ sym(x0+1, cheekY+1, sk[1]); sym(x0+3, cheekY, sk[1]); sym(x0+2, cheekY+2, sk[1]); sym(x0, cheekY+2, sk[1]); }
+    if(p.mole) put(p.seed%2 ? 38 : 25, my-2, sk[0]);
+
+    // Nose (shadow falls to the lower right)
+    if(p.nose==='button'){ put(32,ny,sk[2]); put(33,ny+1,sk[2]); put(31,ny+1,sk[4]); put(31,ny+2,sk[1]); put(32,ny+2,sk[1]); }
+    else if(p.nose==='long'){ for(let y=ny-3; y<=ny; y++) put(32,y,sk[2]); put(32,ny+1,sk[1]); put(31,ny+2,sk[1]); put(33,ny+1,sk[2]); }
+    else if(p.nose==='wide'){ put(31,ny,sk[4]); put(32,ny,sk[2]); put(30,ny+1,sk[1]); put(33,ny+1,sk[1]); put(31,ny+1,sk[2]); put(32,ny+1,sk[2]); }
+    else { put(32,ny,sk[2]); put(32,ny+1,sk[1]); put(31,ny+1,sk[2]); }
+
+    // Mouth
+    const ml = sdvMix(sk[0],[140,30,50],0.3), lipC = sdvMix(sk[2],[220,90,110],0.35), lipD = sdvMix(sk[1],[200,60,90],0.35);
+    const inside = [110,30,45], tongue = [200,70,90], teeth = [250,250,245];
+    const row = (y,x1,c)=>{ for(let x=x1; x<=31; x++) sym(x,y,c); };
+    if(E==='happy'){
+      row(my,L,ml); sym(L-1,my-1,sk[1]); sym(L,my+1,ml); row(my+1,L+1,teeth);
+      sym(L+1,my+2,ml); row(my+2,L+2,inside); sym(31,my+2,tongue); row(my+3,L+2,ml);
+    } else if(E==='unique'){
+      sym(31,my,ml); sym(30,my+1,ml); sym(31,my+1,inside); sym(31,my+2,ml);
+    } else if(E==='angry'){
+      row(my,L,ml); sym(L,my+1,ml); row(my+1,L+1,teeth); row(my+2,L+1,ml);
+    } else if(E==='sad'){
+      row(my,L+1,ml); sym(L,my+1,ml); row(my+1,L+2,sk[2]);
+    } else {
+      row(my,L+1,ml); sym(L,my-1,E==='love' ? ml : sk[1]);
+      row(my+1,L+2,lipC); row(my+2,L+2,sk[2]);
+      if(p.mouth==='full'){ row(my-1,L+2,lipD); row(my+1,L+1,lipC); }
+    }
+
+    if(p.age==='old'){
+      for(let i=1; i<EW-1; i++) sym(x0+i, ey+CH+2, sk[2]);
+      for(let y=ny+2; y<=my-1; y++) sym(L-1, y, sk[2]);
+      for(let x=26; x<=31; x++){ sym(x, headTop+10, sk[2]); sym(x+1, headTop+12, sk[2]); }
+    }
+
+    if(p.glasses && p.glasses!=='none'){
+      const fc = p.glasses==='sun' ? [24,20,28] : sdvMix(accR[0],[30,24,34],0.5);
+      const gx0 = x0-1, gx1 = x0+EW, gy0 = ey-1, gy1 = ey+CH+1;
+      for(let y=gy0; y<=gy1; y++) for(let x=gx0; x<=gx1; x++){
+        const edgeY = y===gy0 || y===gy1, edgeX = x===gx0 || x===gx1;
+        if(edgeX || edgeY){ if(!(p.glasses==='round' && edgeX && edgeY)) sym(x,y,fc,'solid'); }
+        else if(p.glasses==='sun') sym(x,y,(x===gx0+1 && y===gy0+1) ? [150,160,200] : [44,48,78],'solid');
+      }
+      for(let x=gx1+1; x<=31; x++) sym(x,ey,fc,'solid');
+      for(let x=32-hw-1; x<gx0; x++) sym(x,ey,fc,'solid');
+    }
+    if(p.earring){
+      const ex = 32-faceHW(ey+5)-1;
+      sym(ex, ey+6, gold, 'any'); sym(ex, ey+7, goldD, 'any');
+    }
+    return new ImageData(px, S, S);
+  }
+
+  // Walking sprite: 16×32 frames; dir 0 down, 1 right, 2 up, 3 left; frames 1 and 3 are steps.
+  const Q_HAIRB=1, Q_PANTS=2, Q_SHOES=3, Q_ARMB_S=4, Q_ARMB_H=5, Q_INNER=6, Q_BODY=7, Q_STRAP=8, Q_ARMF_S=9, Q_ARMF_H=10, Q_HEAD=11, Q_HAIRF=12, Q_HAT=13, Q_ACC=14;
+  const SPRITE_HAIR = { // [bang rows, side rows, back rows]
+    short:[5,8,11], sidepart:[5,9,11], bangs:[7,10,11], spiky:[5,7,10], curly:[6,10,12], mohawk:[0,0,0], bob:[7,12,13],
+    long:[5,13,13], wavy:[5,13,13], bun:[4,7,10], ponytail:[4,7,10], twintails:[5,8,10], bald:[0,0,0] };
+  function sdvGenSprite(p, dir, frame){
+    const W = 16, H = 32;
+    if(dir===3){
+      const src = sdvGenSprite(p, 1, frame), out = new ImageData(W, H);
+      for(let y=0; y<H; y++) for(let x=0; x<W; x++){
+        const s = (y*W+x)*4, t = (y*W+(W-1-x))*4;
+        for(let k=0; k<4; k++) out.data[t+k] = src.data[s+k];
+      }
+      return out;
+    }
+    const reg = new Uint8Array(W*H);
+    const inb = (x,y)=> x>=0 && x<W && y>=0 && y<H;
+    const set = (x,y,r)=>{ if(inb(x,y) && r>=reg[y*W+x]) reg[y*W+x] = r; };
+    const force = (x,y,r)=>{ if(inb(x,y)) reg[y*W+x] = r; };
+    const get = (x,y)=> inb(x,y) ? reg[y*W+x] : 0;
+    const rect = (x0,y0,x1,y1,r,f)=>{ for(let y=y0; y<=y1; y++) for(let x=x0; x<=x1; x++) (f ? force : set)(x,y,r); };
+    const step = frame===1 ? 1 : frame===3 ? -1 : 0, u = step ? 1 : 0;
+    const side = dir===1, back = dir===2;
+    const hy0 = 3+u, hy1 = 15+u, ty0 = 16+u, ty1 = 24, ey = hy0+8;
+    const o = p.outfit, st = p.hair, [bangRows, sideRows, backRows] = SPRITE_HAIR[st] || SPRITE_HAIR.short;
+    const sleeve = o==='tank' ? 0 : (o==='hoodie' || o==='sweater' || o==='jacket') ? 5 : 2;
+    const fem = p.gender==='female', slim = p.build==='slim' || (fem && p.build!=='broad');
+    const tx0 = side ? 5 : (slim ? 5 : 4), tx1 = side ? 10 : (slim ? 10 : 11);
+
+    // Head
+    const headSpan = y=>{
+      if(side){ if(y===hy0) return [5,10]; if(y===hy0+1) return [4,11]; if(y===hy1) return [5,11]; if(y===hy1-1) return [4,12]; return [3,12]; }
+      if(y===hy0 || y===hy1) return [4,11]; if(y===hy0+1 || y===hy1-1) return [3,12]; return [2,13];
+    };
+    for(let y=hy0; y<=hy1; y++){ const s = headSpan(y); for(let x=s[0]; x<=s[1]; x++) set(x,y,Q_HEAD); }
+    if(side) set(13, ey+1, Q_HEAD);
+
+    // Torso, outfit
+    rect(tx0, ty0, tx1, ty1, Q_BODY);
+    if(fem && side) rect(tx1+1, ty0+2, tx1+1, ty0+3, Q_BODY);
+    if(o==='hoodie') rect(3, hy1-1, 12, ty0, Q_BODY);
+    if(o==='overalls'){
+      if(side){ rect(6, ty0+3, 9, ty1, Q_STRAP, true); rect(7, ty0, 7, ty0+2, Q_STRAP, true); }
+      else { rect(tx0+1, ty0+3, tx1-1, ty1, Q_STRAP, true); rect(tx0+1, ty0, tx0+1, ty0+2, Q_STRAP, true); rect(tx1-1, ty0, tx1-1, ty0+2, Q_STRAP, true); }
+    }
+    if(o==='jacket' && dir===0) rect(7, ty0, 8, ty1, Q_INNER, true);
+    if(p.scarf){
+      rect(tx0, ty0, tx1, ty0+1, Q_ACC, true);
+      if(!back) rect(side ? 9 : tx0+1, ty0+2, side ? 9 : tx0+1, ty0+4, Q_ACC, true);
+    }
+
+    // Legs and shoes
+    const leg = (x0,x1,lift)=>{ rect(x0,25,x1,29-lift,Q_PANTS); rect(x0,30-lift,x1,31-lift,Q_SHOES); };
+    if(!side){ leg(5,7, step===1 ? 1 : 0); leg(8,10, step===-1 ? 1 : 0); }
+    else if(!step){ rect(6,25,9,29,Q_PANTS); rect(6,30,10,31,Q_SHOES); }
+    else {
+      const s = step===1 ? 0 : -1;
+      rect(7,25,9,26,Q_PANTS); rect(8+s,27,10+s,29,Q_PANTS); rect(8+s,30,11+s,31,Q_SHOES);
+      rect(6,25,8,26,Q_PANTS); rect(5-s,27,7-s,29,Q_PANTS); rect(4-s,30,7-s,31,Q_SHOES);
+    }
+
+    // Arms: behind the torso edge from the front/back, in front of it from the side
+    const arm = (x, len, shift, sleeveR, handR, width)=>{
+      // From the side a bare forearm reads as a stripe across the torso, so only the hand stays skin.
+      const sl = side && sleeve ? len-1 : Math.min(sleeve, len-2);
+      for(let k=0; k<len; k++){
+        const y = ty0+1+k, xx = x+(k>=3 ? shift : 0), r = k<sl ? sleeveR : handR;
+        for(let w=0; w<width; w++) set(xx+w, y, r);
+      }
+    };
+    if(side) arm(7, 6, step, Q_ARMF_S, Q_ARMF_H, 2);
+    else { arm(tx0-2, 6-step, 0, Q_ARMB_S, Q_ARMB_H, 2); arm(tx1+1, 6+step, 0, Q_ARMB_S, Q_ARMB_H, 2); }
+
+    // Hair
+    const onHead = (x,y)=> get(x,y)===Q_HEAD;
+    for(let y=hy0; y<=hy1; y++) for(let x=0; x<W; x++){
+      if(!onHead(x,y)) continue;
+      if(st==='bald') continue;
+      if(st==='mohawk'){
+        if(side ? (y<hy0+3 && x<=10) : back ? (x>=6 && x<=9 && y<hy1-1) : (x>=6 && x<=9 && y<hy0+4)) force(x,y,Q_HAIRF);
+        continue;
+      }
+      let cover;
+      if(back) cover = y<hy0+backRows;
+      else if(side){
+        const fringe = bangRows+((st==='bangs' || st==='bob') ? 1 : 0);
+        cover = y<hy0+bangRows || (x<=7 && y<hy0+sideRows) || (x>=11 && y<hy0+fringe);
+      } else {
+        const br = st==='sidepart' ? (x<8 ? bangRows-1 : bangRows+1) : bangRows+(st==='bangs' && x%2 ? -1 : 0)+(st==='curly' && x%3===0 ? 1 : 0);
+        cover = y<hy0+br || ((x<=3 || x>=12) && y<hy0+sideRows);
+      }
+      if(cover) force(x,y,Q_HAIRF);
+    }
+    const xl = side ? 4 : 4, xr = side ? 10 : 11;
+    if(st!=='bald' && st!=='mohawk') rect(xl, hy0-1, xr, hy0-1, Q_HAIRF);
+    if(st==='mohawk') rect(6, hy0-3, side ? 10 : 9, hy0-1, Q_HAIRF);
+    if(st==='spiky'){ rect(xl-1, hy0-1, xr+1, hy0-1, Q_HAIRF); [4,6,9,11].forEach(x=> set(side ? x-1 : x, hy0-2, Q_HAIRF)); }
+    if(st==='curly'){
+      rect(3, hy0-1, 12, hy0-1, Q_HAIRF); rect(5, hy0-2, 10, hy0-2, Q_HAIRF);
+      for(let y=hy0+2; y<=hy0+8; y++){ set(side ? 2 : 1, y, Q_HAIRF); if(!side) set(14, y, Q_HAIRF); }
+    }
+    if(st==='bun'){
+      if(side) rect(1, hy0+1, 3, hy0+4, Q_HAIRB);
+      else { rect(6, hy0-3, 9, hy0-2, Q_HAIRF); set(7, hy0-4, Q_HAIRF); set(8, hy0-4, Q_HAIRF); }
+    }
+    if(st==='long' || st==='wavy'){
+      const wv = y=> st==='wavy' && (y%4<2) ? 1 : 0;
+      if(back) for(let y=hy1+1; y<=21+u; y++) rect(3+wv(y), y, 12-wv(y), y, Q_HAIRF);
+      else if(side) for(let y=hy0+3; y<=21+u; y++) rect(2+wv(y), y, 7, y, Q_HAIRB);
+      else for(let y=hy0+3; y<=21+u; y++){ rect(1+wv(y), y, 2, y, Q_HAIRB); rect(13, y, 14-wv(y), y, Q_HAIRB); }
+    }
+    if(st==='bob'){
+      if(side) rect(2, hy0+4, 3, hy1, Q_HAIRF);
+      else if(!back) for(let y=hy0+4; y<hy1; y++){ set(1, y, Q_HAIRF); set(14, y, Q_HAIRF); }
+    }
+    if(st==='ponytail'){
+      if(back) rect(7, hy1-1, 8, hy1+6, Q_HAIRF, true);
+      else if(side) rect(1, hy0+3, 2, hy0+11, Q_HAIRB);
+      else rect(13, hy0+4, 14, hy0+11, Q_HAIRB);
+    }
+    if(st==='twintails'){
+      if(side){ rect(2, hy0+5, 3, hy0+14, Q_HAIRB); rect(2, hy0+5, 3, hy0+5, Q_HAT, true); }
+      else {
+        const r = back ? Q_HAIRF : Q_HAIRB, a = back ? 1 : 0, b = back ? 14 : 15;
+        rect(a, hy0+5, a+1, hy0+14, r); rect(b-1, hy0+5, b, hy0+14, r);
+        rect(a, hy0+5, a+1, hy0+5, Q_HAT, true); rect(b-1, hy0+5, b, hy0+5, Q_HAT, true);
+      }
+    }
+
+    // Headwear
+    const hat = p.hat;
+    if(hat==='cap'){
+      if(side){ rect(4, hy0-1, 11, hy0+3, Q_HAT, true); rect(9, hy0+4, 14, hy0+4, Q_HAT, true); }
+      else { rect(3, hy0-1, 12, hy0+3, Q_HAT, true); force(3, hy0-1, 0); force(12, hy0-1, 0); if(!back) rect(2, hy0+4, 13, hy0+4, Q_HAT, true); }
+    } else if(hat==='beanie'){
+      if(side) rect(4, hy0-2, 11, hy0+4, Q_HAT, true); else rect(3, hy0-2, 12, hy0+4, Q_HAT, true);
+      force(side ? 4 : 3, hy0-2, 0); force(side ? 11 : 12, hy0-2, 0);
+      set(7, hy0-3, Q_HAT); set(8, hy0-3, Q_HAT);
+    } else if(hat==='straw'){
+      rect(4, hy0-2, 11, hy0+2, Q_HAT, true); rect(side ? 1 : 0, hy0+3, 15, hy0+3, Q_HAT, true);
+    } else if(hat==='bow'){
+      const bx = side ? 5 : back ? 3 : 10;
+      rect(bx, hy0-1, bx+2, hy0, Q_HAT, true);
+    } else if(hat==='headband'){
+      for(let x=0; x<W; x++) if(get(x, hy0+2)===Q_HAIRF) force(x, hy0+2, Q_HAT);
+    }
+
+    // Shading
+    const skinR = sdvRamp(p.skin), hairR = sdvRamp(p.hairColor), shirtR = sdvRamp(p.shirt), shirt2R = sdvRamp(p.shirt2), accR = sdvRamp(p.accent);
+    const shoeR = sdvRamp(rgbToHex(...sdvMix(shirt2R[1],[70,44,34],0.6)));
+    const hatR = hat==='straw' ? sdvRamp('#e6c26a') : accR;
+    const rampOf = r=> (r===Q_HAIRB || r===Q_HAIRF) ? hairR : (r===Q_PANTS || r===Q_STRAP || r===Q_INNER) ? shirt2R : r===Q_SHOES ? shoeR
+      : (r===Q_BODY || r===Q_ARMB_S || r===Q_ARMF_S) ? shirtR : r===Q_HAT ? hatR : r===Q_ACC ? accR : skinR;
+    const levelOf = (x,y,r,at)=>{
+      const same = (dx,dy)=> at(x+dx,y+dy)===r;
+      let lvl = 3;
+      if(!same(1,1)) lvl = 2; else if(!same(2,0)) lvl = 2.33;
+      if((r===Q_HAIRF || r===Q_HAT || r===Q_BODY || r===Q_ACC) && !same(0,-2) && x<8) lvl = same(0,-1) ? 3.67 : 4;
+      if(r===Q_HAIRF && (x+y)%4===0 && lvl===3) lvl = 2.33;
+      if(r===Q_HEAD){ const u1 = at(x,y-1), u2 = at(x,y-2); if(u1===Q_HAIRF || u1===Q_HAT) lvl = 2; else if(u2===Q_HAIRF || u2===Q_HAT) lvl = Math.min(lvl,2.67); }
+      // Female chest from the front: lit tops, cleavage, under-bust shadow.
+      if(fem && dir===0 && (r===Q_BODY || r===Q_STRAP || r===Q_INNER || r===Q_ACC) && x>tx0 && x<tx1){
+        if(y===ty0+2) lvl = (x===7 || x===8) ? 2 : x<7 ? 3.67 : 3;
+        else if(y===ty0+3) lvl = 2;
+      }
+      if(fem && side && r===Q_BODY && x===tx1 && y===ty0+3) lvl = 2;
+      if(r===Q_HAIRB || r===Q_SHOES || r===Q_ARMB_S || r===Q_ARMB_H || r===Q_INNER) lvl = Math.min(lvl,2);
+      if(r===Q_PANTS && !side && x===7 && y>=27) lvl = 1;
+      if((r===Q_BODY || r===Q_STRAP) && at(x,y-1)===Q_HEAD) lvl = 1;
+      return lvl;
+    };
+    const px = sdvPaint(W, H, reg, rampOf, levelOf, false);
+
+    // Face details
+    const put = (x,y,c,mode)=>{
+      if(!inb(x,y)) return;
+      const r = reg[y*W+x];
+      if(mode==='solid' ? !r : r!==Q_HEAD) return;
+      const i = (y*W+x)*4; px[i] = c[0]; px[i+1] = c[1]; px[i+2] = c[2]; px[i+3] = 255;
+    };
+    const pxAt = (x,y)=>{ const i = (y*W+x)*4; return [px[i],px[i+1],px[i+2]]; };
+    const irisR = sdvRamp(p.eyes), eyeTop = sdvMix(irisR[0],[20,14,24],0.4);
+    const fc = p.glasses==='sun' ? [24,20,28] : sdvMix(accR[0],[30,24,34],0.5);
+    const fhs = fem ? 'none' : p.facialHair;
+    if(dir===0){
+      const exs = p.eyeGap>=5 ? [4,11] : [5,10];
+      exs.forEach(ex=>{
+        put(ex, ey, eyeTop); put(ex, ey+1, p.glasses==='sun' ? eyeTop : irisR[1]);
+        if(p.blush) put(ex, ey+2, sdvMix(skinR[3],[255,90,120],0.35));
+        if(p.glasses && p.glasses!=='none'){ put(ex-1,ey,fc,'solid'); put(ex+1,ey,fc,'solid'); put(ex-1,ey+1,fc,'solid'); put(ex+1,ey+1,fc,'solid'); }
+      });
+      if(p.glasses && p.glasses!=='none') for(let x=exs[0]+2; x<=exs[1]-2; x++) put(x, ey, fc, 'solid');
+      if(fhs==='beard') for(let y=hy1-2; y<=hy1; y++) for(let x=3; x<=12; x++) put(x, y, y===hy1 ? hairR[1] : hairR[3]);
+      if(fhs==='goatee') for(let y=hy1-1; y<=hy1; y++) for(let x=6; x<=9; x++) put(x, y, hairR[2]);
+      if(fhs==='stubble') for(let y=hy1-2; y<=hy1; y++) for(let x=3; x<=12; x++) if((x+y)%2===0) put(x, y, sdvMix(pxAt(x,y), hairR[1], 0.4));
+      if(fhs==='mustache' || fhs==='beard' || fhs==='goatee') for(let x=6; x<=9; x++) put(x, ey+3, hairR[1]);
+    } else if(side){
+      put(10, ey, eyeTop); put(10, ey+1, p.glasses==='sun' ? eyeTop : irisR[1]);
+      put(7, ey, skinR[1]); put(7, ey+1, skinR[2]);
+      if(p.blush) put(10, ey+2, sdvMix(skinR[3],[255,90,120],0.35));
+      if(p.glasses && p.glasses!=='none'){ put(9,ey,fc,'solid'); put(11,ey,fc,'solid'); put(8,ey,fc,'solid'); put(11,ey+1,fc,'solid'); put(9,ey+1,fc,'solid'); }
+      if(fhs==='beard') for(let y=hy1-2; y<=hy1; y++) for(let x=8; x<=12; x++) put(x, y, y===hy1 ? hairR[1] : hairR[3]);
+      if(fhs==='goatee') for(let y=hy1-1; y<=hy1; y++) for(let x=10; x<=11; x++) put(x, y, hairR[2]);
+      if(fhs==='stubble') for(let y=hy1-2; y<=hy1; y++) for(let x=8; x<=12; x++) if((x+y)%2===0) put(x, y, sdvMix(pxAt(x,y), hairR[1], 0.4));
+      if(fhs==='mustache' || fhs==='beard' || fhs==='goatee'){ put(11, ey+3, hairR[1]); put(12, ey+3, hairR[1]); }
+    }
+    if(o==='collar' && !back){ put(side ? 9 : tx0+1, ty0, [242,237,228], 'solid'); if(!side) put(tx1-1, ty0, [242,237,228], 'solid'); }
+    return new ImageData(px, W, H);
+  }
+  function sdvPortraitSheet(p){
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 192;
+    const cx = c.getContext('2d');
+    for(let e=0; e<6; e++) cx.putImageData(sdvGenPortrait(p, e), (e%2)*64, Math.floor(e/2)*64);
+    return c;
+  }
+  function sdvSpriteSheet(p){
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 128;
+    const cx = c.getContext('2d');
+    for(let d=0; d<4; d++) for(let f=0; f<4; f++) cx.putImageData(sdvGenSprite(p, d, f), f*16, d*32);
+    return c;
+  }
+
+  // ---------- Character studio (modal) ----------
+  function sdvRandomChar(gender){
+    const pick = a=> a[Math.floor(Math.random()*a.length)];
+    const p = { seed: Math.floor(Math.random()*1e6) };
+    STUDIO_ITEMS.forEach(it=>{
+      if(it.opts){
+        const vals = it.opts.map(o=> o[0]);
+        p[it.k] = vals[0]==='none' ? (Math.random()<0.6 ? 'none' : pick(vals.slice(1))) : pick(vals);
+      }
+      else if(it.type==='range') p[it.k] = it.min+Math.floor(Math.random()*(it.max-it.min));
+      else if(it.type==='color') p[it.k] = pick(STUDIO_PALETTES[it.k]);
+      else if(it.type==='check') p[it.k] = Math.random() < (STUDIO_CHANCE[it.k] || 0.2);
+    });
+    if(gender) p.gender = gender;
+    p.hair = pick(STUDIO_HAIR_BY_GENDER[p.gender]);
+    if(p.gender==='female'){ p.facialHair = 'none'; p.lashes = Math.random()<0.8; }
+    else { p.lashes = Math.random()<0.1; if(p.hat==='bow') p.hat = 'none'; }
+    return p;
+  }
+  function sdvValidChar(saved){
+    const p = sdvRandomChar();
+    if(!saved || typeof saved!=='object') return p;
+    if(Number.isFinite(saved.seed)) p.seed = saved.seed;
+    STUDIO_ITEMS.forEach(it=>{
+      const v = saved[it.k];
+      if(it.opts){ if(it.opts.some(o=> o[0]===v)) p[it.k] = v; }
+      else if(it.type==='range'){ if(Number.isFinite(v) && v>=it.min && v<=it.max) p[it.k] = v; }
+      else if(it.type==='color'){ if(typeof v==='string' && /^#[0-9a-f]{6}$/i.test(v)) p[it.k] = v.toLowerCase(); }
+      else if(it.type==='check'){ if(typeof v==='boolean') p[it.k] = v; }
+    });
+    if(!saved.gender) p.gender = 'male'; // characters saved before genders existed keep their look
+    return p;
+  }
+  function studioSave(){ storageSet('pukiart_sdv_char', state.sdv.gen); }
+  function studioBuild(){
+    const root = document.getElementById('studioControls');
+    root.innerHTML = '';
+    STUDIO_SCHEMA.forEach(g=>{
+      const sec = document.createElement('div');
+      sec.className = 'studio-group';
+      const h = document.createElement('h4');
+      h.textContent = g.title;
+      sec.appendChild(h);
+      const grid = document.createElement('div');
+      grid.className = g.kind==='checks' ? 'studio-checks' : g.kind==='colors' ? 'studio-colors' : 'studio-grid';
+      g.items.forEach(it=>{
+        const lab = document.createElement('label');
+        let input;
+        if(it.type==='check'){
+          lab.className = 'checkbox-row';
+          input = document.createElement('input'); input.type = 'checkbox';
+          lab.appendChild(input); lab.appendChild(document.createTextNode(' '+it.label));
+        } else {
+          lab.textContent = it.label;
+          if(it.type==='color'){ input = document.createElement('input'); input.type = 'color'; }
+          else if(it.type==='range'){ input = document.createElement('input'); input.type = 'range'; input.min = it.min; input.max = it.max; input.step = 1; }
+          else {
+            input = document.createElement('select');
+            it.opts.forEach(([v,t])=>{ const op = document.createElement('option'); op.value = v; op.textContent = t; input.appendChild(op); });
+          }
+          lab.appendChild(input);
+        }
+        input.id = 'st_'+it.k;
+        grid.appendChild(lab);
+      });
+      sec.appendChild(grid);
+      if(g.kind==='colors'){
+        const skins = document.createElement('div');
+        skins.className = 'studio-skins';
+        SDV_SKINS.forEach(c=>{
+          const b = document.createElement('button');
+          b.style.background = c; b.title = 'Ten: '+c.toUpperCase();
+          b.addEventListener('click', ()=>{ state.sdv.gen.skin = c; studioSave(); studioSyncUI(); studioRefresh(); });
+          skins.appendChild(b);
+        });
+        sec.appendChild(skins);
+      }
+      root.appendChild(sec);
+    });
+  }
+  function studioSyncUI(){
+    STUDIO_ITEMS.forEach(it=>{
+      const el = document.getElementById('st_'+it.k);
+      if(it.type==='check') el.checked = !!state.sdv.gen[it.k]; else el.value = state.sdv.gen[it.k];
+    });
+    document.getElementById('st_facialHair').disabled = state.sdv.gen.gender==='female';
+  }
+  function studioReadUI(){
+    STUDIO_ITEMS.forEach(it=>{
+      const el = document.getElementById('st_'+it.k);
+      state.sdv.gen[it.k] = it.type==='check' ? el.checked : it.type==='range' ? parseInt(el.value,10) : el.value;
+    });
+    document.getElementById('st_facialHair').disabled = state.sdv.gen.gender==='female';
+    studioSave();
+  }
+  const studio = { timer:null, frame:0, portrait:null, sprites:null };
+  function studioDrawWalk(){
+    const c = document.getElementById('studioWalk').getContext('2d');
+    c.clearRect(0, 0, 64, 32);
+    for(let d=0; d<4; d++) c.drawImage(studio.sprites, studio.frame*16, d*32, 16, 32, d*16, 0, 16, 32);
+  }
+  function studioRefresh(){
+    studio.portrait = sdvPortraitSheet(state.sdv.gen);
+    studio.sprites = sdvSpriteSheet(state.sdv.gen);
+    const pc = document.getElementById('studioPortrait').getContext('2d');
+    pc.clearRect(0, 0, 128, 192); pc.drawImage(studio.portrait, 0, 0);
+    const sc = document.getElementById('studioSprites').getContext('2d');
+    sc.clearRect(0, 0, 64, 128); sc.drawImage(studio.sprites, 0, 0);
+    studioDrawWalk();
+  }
+  function openCharStudio(){
+    openModal('charStudioModal');
+    studioSyncUI();
+    studioRefresh();
+    if(studio.timer) return;
+    studio.timer = setInterval(()=>{
+      if(document.getElementById('charStudioModal').hidden){ clearInterval(studio.timer); studio.timer = null; return; }
+      studio.frame = (studio.frame+1)%4;
+      studioDrawWalk();
+    }, 180);
+  }
+  function studioName(){ return (document.getElementById('studioName').value.trim() || 'Karakter').replace(/[\\/:*?"<>|]+/g, '_'); }
+  function sdvEnsureCanvas(w, h){
+    if(state.gridW>=w && state.gridH>=h) return true;
+    if(!applyGridResize(Math.max(w,state.gridW), Math.max(h,state.gridH))) return false;
+    syncGridUIFromState();
+    return true;
+  }
+  function sdvAddSheetLayer(sheet, name){
+    if(!sdvEnsureCanvas(sheet.width, sheet.height)) return;
+    const before = captureProject();
+    const layer = makeLayer(name, state.gridW, state.gridH);
+    layer.ctx.drawImage(sheet, 0, 0);
+    state.layers.splice(state.activeLayerIndex+1, 0, layer);
+    state.activeLayerIndex = state.layers.indexOf(layer);
+    pushUndo('project', before);
+    refreshAfterHistoryChange();
+    closeModals();
+    showToast('✨ '+name+' tuvale eklendi');
+  }
+  // Pick skin / hair / eye / clothing colors from the selected 64×64 reference portrait.
+  function sdvGenColorsFromRef(){
+    const ref = sdvRef();
+    if(!ref){ showToast('Önce Stardew panelinden referans yükle'); return; }
+    const fr = sdvRefFrame(ref);
+    if(fr.w!==64 || fr.h!==64){ showToast('Referansta 64×64 bir portre karesi seç'); return; }
+    const d = sdvFrameCanvas(ref, fr).getContext('2d').getImageData(0,0,64,64).data;
+    const isSkin = (r,g,b)=>{ const c = rgbToHsl(r,g,b); return c.l>0.55 && (c.h<0.13 || c.h>0.95) && c.s>0.25; };
+    const most = (x0,y0,x1,y1,ok)=>{
+      const m = new Map();
+      for(let y=y0; y<y1; y++) for(let x=x0; x<x1; x++){
+        const i = (y*64+x)*4;
+        if(d[i+3]<255 || !ok(d[i],d[i+1],d[i+2])) continue;
+        const hex = rgbToHex(d[i],d[i+1],d[i+2]);
+        m.set(hex, (m.get(hex)||0)+1);
+      }
+      let best = null, n = 0;
+      m.forEach((v,k)=>{ if(v>n){ n = v; best = k; } });
+      return best;
+    };
+    const g = state.sdv.gen;
+    const skin = most(22,28,42,42,isSkin);
+    const hair = most(14,4,50,16,(r,g2,b)=> !isSkin(r,g2,b));
+    const shirt = most(4,56,60,64,(r,g2,b)=> !isSkin(r,g2,b));
+    const eyes = most(16,20,48,34,(r,g2,b)=>{ const c = rgbToHsl(r,g2,b); return !isSkin(r,g2,b) && rgbToHex(r,g2,b)!==hair && c.s>0.35 && c.l>0.25 && c.l<0.75; });
+    if(skin) g.skin = skin;
+    if(hair) g.hairColor = hair;
+    if(shirt) g.shirt = shirt;
+    if(eyes) g.eyes = eyes;
+    studioSave(); studioSyncUI(); studioRefresh();
+    showToast('🎯 Renkler '+ref.name+' portresinden alındı');
+  }
+  function initCharStudio(){
+    studioBuild();
+    state.sdv.gen = sdvValidChar(storageGet('pukiart_sdv_char', null));
+    const onChange = ()=>{ studioReadUI(); studioRefresh(); };
+    document.getElementById('studioControls').addEventListener('input', onChange);
+    document.getElementById('studioControls').addEventListener('change', onChange);
+    document.getElementById('studioRandomBtn').addEventListener('click', ()=>{ state.sdv.gen = sdvRandomChar(state.sdv.gen.gender); studioSave(); studioSyncUI(); studioRefresh(); });
+    document.getElementById('studioColorsBtn').addEventListener('click', ()=>{
+      const r = sdvRandomChar();
+      STUDIO_ITEMS.forEach(it=>{ if(it.type==='color') state.sdv.gen[it.k] = r[it.k]; });
+      studioSave(); studioSyncUI(); studioRefresh();
+    });
+    document.getElementById('studioVariantBtn').addEventListener('click', ()=>{ state.sdv.gen.seed = Math.floor(Math.random()*1e6); studioSave(); studioRefresh(); });
+    document.getElementById('studioRefColorsBtn').addEventListener('click', sdvGenColorsFromRef);
+    document.getElementById('studioAddPortraitBtn').addEventListener('click', ()=> sdvAddSheetLayer(studio.portrait, 'Portre: '+studioName()));
+    document.getElementById('studioAddSpriteBtn').addEventListener('click', ()=> sdvAddSheetLayer(studio.sprites, 'Sprite: '+studioName()));
+    document.getElementById('studioDlPortraitBtn').addEventListener('click', ()=> downloadCanvas(studio.portrait, 'Portraits_'+studioName()+'.png'));
+    document.getElementById('studioDlSpriteBtn').addEventListener('click', ()=> downloadCanvas(studio.sprites, 'Characters_'+studioName()+'.png'));
+    document.getElementById('sdvOpenStudioBtn').addEventListener('click', openCharStudio);
+    document.getElementById('studioTopBtn').addEventListener('click', openCharStudio);
+  }
+  function setStardewMode(on){
+    state.sdv.enabled = on;
+    document.getElementById('stardewModeToggle').checked = on;
+    document.getElementById('stardewPanel').hidden = !on;
+    document.getElementById('studioTopBtn').hidden = !on;
+    storageSet('pukiart_stardew_mode', on);
+    render();
+  }
+  function initStardewControls(){
+    document.getElementById('stardewModeToggle').addEventListener('change', e=> setStardewMode(e.target.checked));
+    document.getElementById('sdvApplyTemplateBtn').addEventListener('click', sdvApplyTemplate);
+    document.getElementById('sdvGuidesToggle').addEventListener('change', e=>{ state.sdv.guides = e.target.checked; render(); });
+    document.getElementById('sdvLoadFilesBtn').addEventListener('click', ()=> document.getElementById('sdvFilesInput').click());
+    document.getElementById('sdvLoadFolderBtn').addEventListener('click', ()=> document.getElementById('sdvFolderInput').click());
+    ['sdvFilesInput','sdvFolderInput'].forEach(id=>{
+      document.getElementById(id).addEventListener('change', e=>{
+        if(e.target.files.length) loadSdvRefs(e.target.files);
+        e.target.value = '';
+      });
+    });
+    document.getElementById('sdvRefFilter').addEventListener('input', sdvRefsChanged);
+    document.getElementById('sdvRefSelect').addEventListener('change', e=>{
+      if(e.target.value==='') return;
+      state.sdv.refIndex = parseInt(e.target.value,10);
+      state.sdv.refFrame = 0;
+      renderSdvPreview(); render();
+    });
+    document.getElementById('sdvRefFrameSize').addEventListener('change', e=>{
+      state.sdv.frameMode = e.target.value;
+      state.sdv.refFrame = 0;
+      renderSdvPreview(); render();
+    });
+    document.getElementById('sdvRefPreview').addEventListener('click', e=>{
+      const ref = sdvRef();
+      if(!ref) return;
+      const fr = sdvRefFrame(ref), s = state.sdv.previewScale;
+      const col = Math.min(fr.cols-1, Math.floor(e.offsetX/s/fr.w));
+      const row = Math.floor(e.offsetY/s/fr.h);
+      state.sdv.refFrame = row*fr.cols + col;
+      renderSdvPreview(); render();
+    });
+    document.getElementById('sdvGhostToggle').addEventListener('change', e=>{ state.sdv.ghost = e.target.checked; render(); });
+    document.getElementById('sdvGhostRange').addEventListener('input', e=>{
+      state.sdv.ghostOpacity = parseFloat(e.target.value);
+      document.getElementById('sdvGhostLabel').textContent = Math.round(state.sdv.ghostOpacity*100)+'%';
+      render();
+    });
+    document.getElementById('sdvFrameToLayerBtn').addEventListener('click', sdvFrameToLayer);
+    document.getElementById('sdvPaletteBtn').addEventListener('click', sdvPaletteFromRef);
+    document.getElementById('sdvExportBtn').addEventListener('click', exportStardewPNG);
+    buildSdvRefSelect();
+    renderSdvPreview();
+    initCharStudio();
+    if(storageGet('pukiart_stardew_mode', false)) setStardewMode(true);
+  }
+
+  // ---------- UI wiring ----------
+  function buildPaletteSelect(){
+    const sel = document.getElementById('paletteSelect');
+    sel.innerHTML = '';
+    Object.keys(PALETTES).forEach(key=>{
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = PALETTES[key].label+' ('+PALETTES[key].colors.length+')';
+      sel.appendChild(opt);
+    });
+    sel.value = state.activePalette;
+  }
+  function setActivePalette(key){
+    state.activePalette = key;
+    storageSet('pukiart_active_palette', key);
+    buildPaletteSelect();
+    renderPaletteSwatches();
+  }
+  function renderPaletteSwatches(){
+    const el = document.getElementById('paletteSwatches');
+    el.innerHTML = '';
+    const colors = PALETTES[state.activePalette].colors;
+    if(!colors.length){
+      const empty = document.createElement('div');
+      empty.className = 'palette-empty';
+      empty.textContent = 'Palet boş. ➕ Ekle ile mevcut rengi ekle ya da 🎨 Tuvalden ile çizimindeki renkleri al.';
+      el.appendChild(empty);
+    }
+    colors.forEach(c=> el.appendChild(makeSwatch(c)));
+    markSelectedSwatches();
+    updatePaletteDeleteBtn();
+  }
+  function isPaletteModified(key){
+    const def = BUILTIN_PALETTE_COLORS[key], cur = PALETTES[key].colors;
+    return !!def && (def.length!==cur.length || def.some((c,i)=> c!==cur[i]));
+  }
+  function updatePaletteDeleteBtn(){
+    const key = state.activePalette, btn = document.getElementById('paletteDeleteBtn');
+    if(PALETTES[key].user){ btn.textContent = '🗑 Sil'; btn.title = 'Bu paleti sil'; btn.disabled = false; }
+    else if(key==='ozel'){ btn.textContent = '🗑 Temizle'; btn.title = 'Özel paleti boşalt'; btn.disabled = !PALETTES.ozel.colors.length; }
+    else { btn.textContent = '↺ Sıfırla'; btn.title = 'Paleti orijinal renklerine döndür'; btn.disabled = !isPaletteModified(key); }
+  }
+  function saveUserPalettes(){
+    const out = {};
+    Object.keys(PALETTES).forEach(k=>{ if(PALETTES[k].user) out[k] = { label: PALETTES[k].label, colors: PALETTES[k].colors }; });
+    storageSet('pukiart_user_palettes', out);
+  }
+  function savePalette(key){
+    const p = PALETTES[key];
+    if(p.user){
+      saveUserPalettes();
+    } else if(key==='ozel'){
+      storageSet('pukiart_custom_palette', p.colors);
+    } else {
+      const o = storageGet('pukiart_palette_overrides', {});
+      if(isPaletteModified(key)) o[key] = p.colors; else delete o[key];
+      storageSet('pukiart_palette_overrides', o);
+    }
+    setActivePalette(key);
+  }
+  function addColorToPalette(){
+    const key = state.activePalette, c = state.primaryColor.toLowerCase();
+    const colors = PALETTES[key].colors;
+    if(colors.includes(c)){ showToast('Bu renk zaten palette'); return; }
+    if(colors.length >= CUSTOM_PALETTE_MAX){ showToast('Palet dolu ('+CUSTOM_PALETTE_MAX+')'); return; }
+    colors.push(c);
+    savePalette(key);
+    showToast('➕ '+c.toUpperCase()+' eklendi');
+  }
+  function removeColorFromPalette(){
+    const key = state.activePalette, c = state.primaryColor.toLowerCase();
+    const colors = PALETTES[key].colors;
+    const i = colors.indexOf(c);
+    if(i<0){ showToast('Seçili renk bu palette yok'); return; }
+    colors.splice(i,1);
+    savePalette(key);
+    showToast('➖ '+c.toUpperCase()+' çıkarıldı');
+  }
+  function createPalette(colors, defaultName){
+    const name = prompt('Palet adı:', defaultName || 'Paletim '+(Object.keys(PALETTES).filter(k=>PALETTES[k].user).length+1));
+    if(name===null) return false;
+    const key = 'u_'+Date.now().toString(36);
+    PALETTES[key] = { label: '🎨 '+(name.trim()||'Palet'), colors: colors, user: true };
+    savePalette(key);
+    return true;
+  }
+  function deleteOrResetPalette(){
+    const key = state.activePalette, p = PALETTES[key];
+    if(p.user){
+      if(!confirm('"'+p.label+'" paleti silinsin mi?')) return;
+      delete PALETTES[key];
+      saveUserPalettes();
+      setActivePalette('ozel');
+      showToast('🗑 Palet silindi');
+    } else if(key==='ozel'){
+      if(!confirm('Özel paletteki tüm renkler silinsin mi?')) return;
+      p.colors = [];
+      savePalette(key);
+    } else {
+      if(!confirm('"'+p.label+'" orijinal renklerine döndürülsün mü?')) return;
+      p.colors = BUILTIN_PALETTE_COLORS[key].slice();
+      savePalette(key);
+      showToast('↺ Palet sıfırlandı');
+    }
+  }
+  function paletteFromCanvas(){
+    const found = new Set();
+    for(const l of state.layers){
+      if(!l.visible) continue;
+      const d = l.ctx.getImageData(0,0,state.gridW,state.gridH).data;
+      for(let i=0;i<d.length && found.size<CUSTOM_PALETTE_MAX;i+=4){
+        if(d[i+3]===0) continue;
+        found.add(rgbToHex(d[i],d[i+1],d[i+2]));
+      }
+    }
+    if(!found.size){ showToast('Tuvalde renk yok'); return; }
+    if(createPalette(Array.from(found))) showToast('🎨 '+found.size+' renk alındı');
+  }
+  function initToolButtons(){
+    const keyHints = { pencil:'P', eraser:'E', bucket:'G', eyedropper:'I', select:'V', line:'L', rect:'R',
+      rectFill:'Shift+R', ellipse:'O', ellipseFill:'Shift+O', gradient:'T', shade:'S' };
+    document.querySelectorAll('.tool-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=> selectTool(btn.dataset.tool));
+      btn.title = btn.textContent.trim()+' ('+keyHints[btn.dataset.tool]+')';
+    });
+    updateToolButtonsUI();
+  }
+  function initBrushButtons(){
+    const buttons = document.querySelectorAll('#brushButtons .brush-btn');
+    buttons.forEach(btn=>{
+      btn.addEventListener('click', ()=> setBrushSize(parseInt(btn.dataset.size,10)));
+      btn.title = 'Fırça '+btn.dataset.size+'px ('+btn.dataset.size+')';
+    });
+    buttons[0].classList.add('active');
+    const shapeButtons = document.querySelectorAll('#brushShapeButtons .brush-btn');
+    shapeButtons.forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        state.brushShape = btn.dataset.shape;
+        shapeButtons.forEach(b=>b.classList.toggle('active', b===btn));
+      });
+    });
+    shapeButtons[0].classList.add('active');
+  }
+  function initColorControls(){
+    document.getElementById('colorPicker').addEventListener('input', e=> setPrimaryColor(e.target.value));
+    document.getElementById('secondaryPicker').addEventListener('input', e=> setSecondaryColor(e.target.value));
+    const hexInput = document.getElementById('colorHex');
+    hexInput.addEventListener('change', ()=>{
+      let v = hexInput.value.trim().toLowerCase();
+      if(!v.startsWith('#')) v = '#'+v;
+      if(/^#[0-9a-f]{3}$/.test(v)) v = '#'+v[1]+v[1]+v[2]+v[2]+v[3]+v[3];
+      if(/^#[0-9a-f]{6}$/.test(v)) setPrimaryColor(v);
+      else { hexInput.value = state.primaryColor.toUpperCase(); showToast('Geçersiz hex kodu'); }
+    });
+    hexInput.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key==='Escape') hexInput.blur(); });
+    document.getElementById('swapColorsBtn').addEventListener('click', swapColors);
+    document.getElementById('paletteSelect').addEventListener('change', e=> setActivePalette(e.target.value));
+    document.getElementById('paletteAddBtn').addEventListener('click', addColorToPalette);
+    document.getElementById('paletteRemoveBtn').addEventListener('click', removeColorFromPalette);
+    document.getElementById('paletteFromCanvasBtn').addEventListener('click', paletteFromCanvas);
+    document.getElementById('paletteNewBtn').addEventListener('click', ()=> createPalette([]));
+    document.getElementById('paletteDeleteBtn').addEventListener('click', deleteOrResetPalette);
+  }
+  function initBrushModifiers(){
+    const opacityRange = document.getElementById('opacityRange');
+    opacityRange.addEventListener('input', e=>{
+      state.brushOpacity = parseFloat(e.target.value);
+      document.getElementById('opacityLabel').textContent = Math.round(state.brushOpacity*100)+'%';
+    });
+    document.getElementById('pixelPerfectToggle').addEventListener('change', e=>{ state.pixelPerfect = e.target.checked; });
+    const symToggle = document.getElementById('symmetryToggle');
+    const symMode = document.getElementById('symmetryMode');
+    symToggle.addEventListener('change', e=>{ state.symmetry.enabled = e.target.checked; render(); });
+    symMode.addEventListener('change', e=>{ state.symmetry.mode = e.target.value; render(); });
+  }
+  function setAdvancedMode(on){
+    state.advancedMode = on;
+    document.querySelectorAll('.advanced-only').forEach(el=>{ el.hidden = !on; });
+    if(on){
+      state.preAdvancedTool = state.tool;
+      selectTool('shade');
+      renderShadeRamp();
+    } else if(state.tool === 'shade'){
+      selectTool(state.preAdvancedTool || 'pencil');
+    }
+  }
+  function initShadingControls(){
+    document.getElementById('advancedModeToggle').addEventListener('change', e=> setAdvancedMode(e.target.checked));
+
+    const modeButtons = document.querySelectorAll('#shadeModeButtons .brush-btn');
+    modeButtons.forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        state.shading.mode = btn.dataset.shademode;
+        modeButtons.forEach(b=>b.classList.toggle('active', b===btn));
+      });
+    });
+    modeButtons[0].classList.add('active');
+
+    const strengthRange = document.getElementById('shadeStrengthRange');
+    strengthRange.addEventListener('input', e=>{
+      state.shading.strength = parseFloat(e.target.value);
+      document.getElementById('shadeStrengthLabel').textContent = Math.round(state.shading.strength*100)+'%';
+    });
+
+    document.getElementById('shadeHueShiftToggle').addEventListener('change', e=>{
+      state.shading.hueShift = e.target.checked;
+      renderShadeRamp();
+    });
+
+    const ditherToggle = document.getElementById('shadeDitherToggle');
+    const densityWrap = document.getElementById('shadeDensityWrap');
+    ditherToggle.addEventListener('change', e=>{
+      state.shading.dither = e.target.checked;
+      densityWrap.hidden = !e.target.checked;
+    });
+
+    const densityRange = document.getElementById('shadeDensityRange');
+    densityRange.addEventListener('input', e=>{
+      state.shading.density = parseFloat(e.target.value);
+      document.getElementById('shadeDensityLabel').textContent = Math.round(state.shading.density*100)+'%';
+    });
+
+    document.getElementById('rampSteps').addEventListener('change', renderShadeRamp);
+  }
+  function initGridControls(){
+    const presetSel = document.getElementById('gridPreset');
+    const customWrap = document.getElementById('customGridInputs');
+    const customW = document.getElementById('customW');
+    const customH = document.getElementById('customH');
+    presetSel.addEventListener('change', ()=>{
+      if(presetSel.value==='custom'){ customWrap.hidden=false; return; }
+      customWrap.hidden = true;
+      const n = parseInt(presetSel.value,10);
+      if(!applyGridResize(n,n)) syncGridUIFromState();
+    });
+    document.getElementById('applyGridBtn').addEventListener('click', ()=>{
+      applyGridResize(parseInt(customW.value,10), parseInt(customH.value,10));
+    });
+    document.getElementById('gridToggle').addEventListener('change', e=>{ state.showGrid = e.target.checked; render(); });
+    document.getElementById('zoomRange').addEventListener('input', e=> setZoom(parseFloat(e.target.value)));
+    document.getElementById('zoomInBtn').addEventListener('click', ()=> zoomStep(1));
+    document.getElementById('zoomOutBtn').addEventListener('click', ()=> zoomStep(-1));
+    document.getElementById('fitBtn').addEventListener('click', fitToScreen);
+    document.getElementById('fitMenuBtn').addEventListener('click', fitToScreen);
+    let wheelAcc = 0;
+    window.addEventListener('wheel', e=>{
+      if(!e.ctrlKey) return;
+      e.preventDefault();
+      wheelAcc += e.deltaMode===1 ? e.deltaY*33 : e.deltaY;
+      if(Math.abs(wheelAcc) < 50) return;
+      const dir = wheelAcc < 0 ? 1 : -1;
+      wheelAcc = 0;
+      const overCanvas = canvasArea.contains(e.target);
+      zoomStep(dir, overCanvas ? e.clientX : undefined, overCanvas ? e.clientY : undefined);
+    }, { passive:false });
+  }
+  function initLayerControls(){
+    document.getElementById('addLayerBtn').addEventListener('click', addLayer);
+    document.getElementById('dupLayerBtn').addEventListener('click', duplicateLayer);
+    document.getElementById('delLayerBtn').addEventListener('click', deleteLayer);
+    document.getElementById('layerUpBtn').addEventListener('click', moveLayerUp);
+    document.getElementById('layerDownBtn').addEventListener('click', moveLayerDown);
+    const layerOpacityRange = document.getElementById('layerOpacityRange');
+    let layerOpacityBefore = null;
+    layerOpacityRange.addEventListener('pointerdown', ()=>{ layerOpacityBefore = captureProject(); });
+    layerOpacityRange.addEventListener('input', e=>{
+      activeLayer().opacity = parseFloat(e.target.value);
+      document.getElementById('layerOpacityLabel').textContent = Math.round(activeLayer().opacity*100)+'%';
+      render();
+    });
+    layerOpacityRange.addEventListener('change', ()=>{
+      if(layerOpacityBefore){ pushUndo('project', layerOpacityBefore); layerOpacityBefore=null; updateHistoryButtons(); }
+    });
+  }
+  function initActions(){
+    document.getElementById('undoBtn').addEventListener('click', undo);
+    document.getElementById('redoBtn').addEventListener('click', redo);
+    document.getElementById('quickUndoBtn').addEventListener('click', undo);
+    document.getElementById('quickRedoBtn').addEventListener('click', redo);
+    document.getElementById('selectAllBtn').addEventListener('click', selectAll);
+    document.getElementById('deselectBtn').addEventListener('click', deselect);
+    document.getElementById('copyBtn').addEventListener('click', copySelection);
+    document.getElementById('cutBtn').addEventListener('click', cutSelection);
+    document.getElementById('pasteBtn').addEventListener('click', pasteClipboard);
+    document.getElementById('flipHBtn').addEventListener('click', ()=> applyCanvasTransform('flipH'));
+    document.getElementById('flipVBtn').addEventListener('click', ()=> applyCanvasTransform('flipV'));
+    document.getElementById('rotateBtn').addEventListener('click', ()=> applyCanvasTransform('rot90'));
+    document.getElementById('clearBtn').addEventListener('click', ()=>{
+      const layer = activeLayer();
+      const d = layer.ctx.getImageData(0,0,state.gridW,state.gridH).data;
+      let any=false; for(let i=3;i<d.length;i+=4){ if(d[i]!==0){ any=true; break; } }
+      if(!any) return;
+      if(!confirm('"'+layer.name+'" katmanındaki çizim silinecek. Emin misiniz?')) return;
+      const before = layer.ctx.getImageData(0,0,state.gridW,state.gridH);
+      layer.ctx.clearRect(0,0,state.gridW,state.gridH);
+      pushUndo('layer',{id:layer.id,name:layer.name,visible:layer.visible,opacity:layer.opacity,data:before});
+      refreshAfterHistoryChange();
+    });
+    document.getElementById('transparentExport').addEventListener('change', e=>{ state.transparentExport = e.target.checked; });
+    document.getElementById('exportBtn').addEventListener('click', exportPNG);
+    document.getElementById('saveProjectBtn').addEventListener('click', saveProject);
+    document.getElementById('loadProjectBtn').addEventListener('click', loadSelectedProject);
+    document.getElementById('deleteProjectBtn').addEventListener('click', deleteSelectedProject);
+    document.getElementById('importImageBtn').addEventListener('click', ()=> document.getElementById('importImageInput').click());
+    document.getElementById('importImageInput').addEventListener('change', e=>{
+      const file = e.target.files[0];
+      if(file) importImageFile(file);
+      e.target.value = '';
+    });
+    document.getElementById('whiteToleranceRange').addEventListener('input', e=>{
+      document.getElementById('whiteToleranceLabel').textContent = e.target.value;
+    });
+    document.getElementById('whiteToTransparentBtn').addEventListener('click', whiteToTransparent);
+  }
+  // ---------- Modals (shortcuts / guide) ----------
+  function anyModalOpen(){ return !!document.querySelector('.modal-backdrop:not([hidden])'); }
+  function openModal(id){ closeMenus(); closeModals(); document.getElementById(id).hidden = false; }
+  function closeModals(){ document.querySelectorAll('.modal-backdrop').forEach(m=> m.hidden = true); }
+  function initModals(){
+    document.querySelectorAll('.modal-backdrop').forEach(m=>{
+      m.addEventListener('click', e=>{ if(e.target===m) closeModals(); });
+    });
+    document.querySelectorAll('[data-close-modal]').forEach(b=> b.addEventListener('click', closeModals));
+    document.getElementById('helpBtn').addEventListener('click', ()=> openModal('helpModal'));
+    document.getElementById('shortcutsMenuBtn').addEventListener('click', ()=> openModal('helpModal'));
+    document.getElementById('guideMenuBtn').addEventListener('click', ()=> openModal('guideModal'));
+    document.getElementById('guideTopBtn').addEventListener('click', ()=> openModal('guideModal'));
+    if(!storageGet('pukiart_seen_guide', false)){
+      openModal('guideModal');
+      storageSet('pukiart_seen_guide', true);
+    }
+  }
+
+  // ---------- Menu bar ----------
+  function closeMenus(){
+    document.querySelectorAll('.menu-panel').forEach(p=> p.hidden = true);
+    document.querySelectorAll('.menu-btn').forEach(b=> b.classList.remove('open'));
+  }
+  function openMenu(menu){
+    closeMenus();
+    menu.querySelector('.menu-panel').hidden = false;
+    menu.querySelector('.menu-btn').classList.add('open');
+  }
+  function initMenus(){
+    document.querySelectorAll('.menu').forEach(menu=>{
+      const btn = menu.querySelector('.menu-btn');
+      btn.addEventListener('click', ()=>{
+        if(btn.classList.contains('open')) closeMenus(); else openMenu(menu);
+      });
+      // Like a desktop menubar: once one menu is open, hovering switches between them.
+      btn.addEventListener('mouseenter', ()=>{
+        if(document.querySelector('.menu-btn.open') && !btn.classList.contains('open')) openMenu(menu);
+      });
+      menu.querySelectorAll('[data-close]').forEach(item=> item.addEventListener('click', closeMenus));
+    });
+    document.addEventListener('pointerdown', e=>{ if(!e.target.closest('.menu')) closeMenus(); });
+  }
+
+  function toggleCheckbox(id, label){
+    const cb = document.getElementById(id);
+    cb.checked = !cb.checked;
+    cb.dispatchEvent(new Event('change'));
+    showToast(label+': '+(cb.checked ? 'Açık' : 'Kapalı'));
+  }
+  function setActiveLayer(i){
+    if(i<0 || i>=state.layers.length) return;
+    state.activeLayerIndex = i;
+    renderLayersPanel();
+    showToast('Katman: '+activeLayer().name);
+  }
+  function setSpacePan(on){
+    state.spaceHeld = on;
+    canvas.classList.toggle('pan-ready', on);
+  }
+  function initKeyboard(){
+    const toolKeys = { p:'pencil', e:'eraser', g:'bucket', i:'eyedropper', v:'select', l:'line', r:'rect', o:'ellipse', t:'gradient', s:'shade' };
+    const shiftToolKeys = { r:'rectFill', o:'ellipseFill' };
+    const isTyping = el => el.tagName==='TEXTAREA' || el.tagName==='SELECT' || (el.tagName==='INPUT' && ['text','number'].includes(el.type));
+    // Don't let a focused dropdown swallow shortcuts after it was used.
+    document.addEventListener('change', e=>{ if(e.target.tagName==='SELECT') e.target.blur(); });
+    // Keep Space from re-clicking the last pressed button.
+    document.addEventListener('click', e=>{ const b = e.target.closest('button'); if(b) b.blur(); });
+
+    document.addEventListener('keydown', e=>{
+      if(isTyping(e.target)) return;
+      const k = e.key.toLowerCase();
+      const ctrl = e.ctrlKey || e.metaKey;
+      if(anyModalOpen()){
+        if(k==='escape' || e.key==='?' || k==='f1'){ e.preventDefault(); closeModals(); }
+        return;
+      }
+      if(e.key==='?' || k==='f1'){ e.preventDefault(); openModal('helpModal'); return; }
+      if(k==='escape' && document.querySelector('.menu-btn.open')){ closeMenus(); return; }
+      if(ctrl && !e.altKey){
+        const actions = {
+          z: ()=> e.shiftKey ? redo() : undo(), y: redo,
+          c: copySelection, x: cutSelection, v: pasteClipboard,
+          a: selectAll, d: deselect,
+          s: saveProject, o: ()=> document.getElementById('importImageInput').click(), e: exportPNG,
+          j: duplicateLayer,
+          '0': fitToScreen, '=': ()=> zoomStep(1), '+': ()=> zoomStep(1), '-': ()=> zoomStep(-1),
+        };
+        if(actions[k]){ e.preventDefault(); actions[k](); }
+        return;
+      }
+      // AltGr on Windows reports ctrl+alt; let bracket keys through for layouts that need it.
+      if((ctrl || e.altKey) && !['[',']'].includes(e.key)) return;
+      if(e.key===' '){ e.preventDefault(); if(!e.repeat) setSpacePan(true); return; }
+      if(k==='delete' || k==='backspace'){ if(state.selection){ e.preventDefault(); deleteSelectionContent(); } return; }
+      if(k==='escape'){ deselect(); return; }
+      const arrows = { arrowleft:[-1,0], arrowright:[1,0], arrowup:[0,-1], arrowdown:[0,1] };
+      if(arrows[k]){
+        if(!state.selection) return;
+        e.preventDefault();
+        const step = e.shiftKey ? 10 : 1;
+        nudgeSelection(arrows[k][0]*step, arrows[k][1]*step);
+        return;
+      }
+      if(k==='pageup'){ e.preventDefault(); setActiveLayer(state.activeLayerIndex+1); return; }
+      if(k==='pagedown'){ e.preventDefault(); setActiveLayer(state.activeLayerIndex-1); return; }
+      if(k==='+' || k==='='){ zoomStep(1); return; }
+      if(k==='-'){ zoomStep(-1); return; }
+      if(k==='0'){ fitToScreen(); return; }
+      if(['1','2','3','4'].includes(k)){ setBrushSize(parseInt(k,10)); return; }
+      if(e.key==='['){ setBrushSize(state.brushSize-1); return; }
+      if(e.key===']'){ setBrushSize(state.brushSize+1); return; }
+      if(k==='h'){ toggleCheckbox('gridToggle','Izgara'); return; }
+      if(k==='m'){ toggleCheckbox('symmetryToggle','Simetri'); return; }
+      if(k==='x'){ swapColors(); return; }
+      if(k==='n' && e.shiftKey){ addLayer(); return; }
+      const tool = (e.shiftKey && shiftToolKeys[k]) || toolKeys[k];
+      if(tool){
+        const btn = document.querySelector('.tool-btn[data-tool="'+tool+'"]');
+        if(btn && !btn.hidden) btn.click();
+        else if(tool==='shade') showToast('Gölge aracı için Gelişmiş Mod\'u aç');
+      }
+    });
+    document.addEventListener('keyup', e=>{
+      if(e.key===' ' && state.spaceHeld){ e.preventDefault(); setSpacePan(false); }
+    });
+    window.addEventListener('blur', ()=> setSpacePan(false));
+    window.addEventListener('beforeunload', e=>{
+      if(undoStack.length){ e.preventDefault(); e.returnValue = ''; }
+    });
+  }
+
+  // ---------- Drag & drop image import ----------
+  function initDragDrop(){
+    const overlay = document.getElementById('dropOverlay');
+    let dragCounter = 0;
+    const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types||[]).includes('Files');
+    window.addEventListener('dragenter', e=>{
+      if(!hasFiles(e)) return;
+      e.preventDefault();
+      dragCounter++;
+      overlay.hidden = false;
+    });
+    window.addEventListener('dragover', e=>{
+      if(!hasFiles(e)) return;
+      e.preventDefault();
+    });
+    window.addEventListener('dragleave', ()=>{
+      dragCounter = Math.max(0, dragCounter-1);
+      if(dragCounter===0) overlay.hidden = true;
+    });
+    window.addEventListener('drop', e=>{
+      if(hasFiles(e)) e.preventDefault();
+      dragCounter = 0;
+      overlay.hidden = true;
+      const dt = e.dataTransfer;
+      if(!dt || !dt.files || !dt.files.length) return;
+      const file = Array.from(dt.files).find(f=> f.type.startsWith('image/'));
+      if(file) importImageFile(file);
+    });
+  }
+
+  // ---------- Init ----------
+  state.layers = [ makeLayer('Katman 1', state.gridW, state.gridH) ];
+  state.activeLayerIndex = 0;
+  const savedPalette = storageGet('pukiart_active_palette', null);
+  if(savedPalette && PALETTES[savedPalette]) state.activePalette = savedPalette;
+  buildPaletteSelect();
+  renderPaletteSwatches();
+  initToolButtons();
+  initBrushButtons();
+  initBrushModifiers();
+  initShadingControls();
+  initColorControls();
+  initGridControls();
+  initLayerControls();
+  initActions();
+  initStardewControls();
+  initKeyboard();
+  initMenus();
+  initModals();
+  initDragDrop();
+  refreshProjectSelect();
+  updateHistoryButtons();
+  renderLayersPanel();
+  setPrimaryColor(state.primaryColor);
+  render();
+
+  // Service workers are unavailable when the file is opened directly (file://)
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+    navigator.serviceWorker.register('sw.js').catch(err=> console.warn('Service worker registration failed', err));
+  }
+
+})();
+</script>
+</body>
+</html>
